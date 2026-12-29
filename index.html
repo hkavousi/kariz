@@ -76,6 +76,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 @keyframes rise{from{transform:translateY(14px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.card,.stars span{animation:none!important}}
+.card.tale{display:flex;align-items:center;gap:18px;text-align:start;width:min(600px,100%)}
+.tale .who{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--reed);font:400 16px/1 var(--display)}
+.tale .face{width:96px;height:96px;border-radius:50%;background:#252a58;border:2px solid var(--line);animation:nod 2.4s ease-in-out infinite}
+.tale .say{flex:1;min-width:0}.tale p{margin:0 0 6px}.tale .bar{margin-top:10px}
+@keyframes nod{50%{transform:translateY(-4px) rotate(-3deg)}}
 .card h2{font:400 32px/1.2 var(--display);margin:0 0 6px;color:var(--water);text-wrap:balance}
 .card p{margin:0 0 14px;color:var(--ink)}
 .card ul{text-align:start;margin:14px 0 0;padding-inline-start:20px;color:var(--muted);font-size:14px}
@@ -131,6 +136,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
   #hint{bottom:6px;font-size:12px}
   .card{padding:14px 16px}
   .card h2{font-size:24px}
+  .tale .face{width:72px;height:72px}.card.tale{gap:12px}
   .card p{margin-bottom:10px}
   .card ul{display:none}
   .stars{font-size:30px}
@@ -419,6 +425,7 @@ function load(i){
   $('lvname').textContent='مرحلهٔ '+fa(i+1)+' · '+lv.name;
   $('hint').textContent=lv.hint;
   $('veil').hidden=true;paused=false;hud();
+  if(i%5===0&&!seen[i/5])story(i/5);
 }
 function hud(){
   $('cJ').textContent=fa(S.joints);
@@ -631,7 +638,7 @@ function win(){
   const last=S.i===LEVELS.length-1;
   const tip=st===3?'بهترین نتیجه.':'برای سه ستاره باید دست‌کم '+fa(lv.s3)+' نی بماند.';
   card(last?'یک سال کامل گذشت':theme().se.win,
-    fa(S.joints)+' نی برایت ماند. '+tip,
+    (last?ENDING+' ':'')+fa(S.joints)+' نی برایت ماند. '+tip,
     last?[['مرحله‌ها',menu],['دوباره همین',()=>load(S.i)]]
         :[['مرحلهٔ بعد',()=>load(S.i+1)],['دوباره همین',()=>load(S.i)],['مرحله‌ها',menu]],st);
   const r=el('div','set');r.appendChild(shareBtn('دوستت را به چالش بکش','مرحلهٔ '+fa(S.i+1)+' کاریز («'+lv.name+'») را با '+fa(st)+' ستاره بردم. تو هم می‌توانی؟'));$('card').appendChild(r);
@@ -642,6 +649,30 @@ function fail(){
     [['دوباره',()=>load(S.i)],['مرحله‌ها',menu]]);
 }
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+/* داستان: آغاز هر فصل، باغبان در چند جمله می‌گوید چه شده و چه می‌خواهد */
+const STORY=[
+  ['بهار آمد','زمستان رفت، ولی چشمهٔ ده آن‌سوی دره مانده و نهال‌های تازه تشنه‌اند.','من یک دسته نی دارم و تو را. راهی بساز که آب به نهال برسد.'],
+  ['تابستان شد','آفتاب تند شده و ریگ‌ها داغ‌اند. آب اگر در راه معطل شود بخار می‌شود.','درخت‌ها دارند میوه می‌دهند. راه را کوتاه و بی‌چاله بساز.'],
+  ['پاییز رسید','باد پاییز برگ‌ها را می‌برد، آب را هم.','انارها تا رسیدن فقط چند جرعه آب می‌خواهند. راهی بساز که باد حریفش نشود.'],
+  ['زمستان است','چشمه یخ زده و باغ خوابیده. حالا وقت بازی است!','برف را تا این‌جا بغلتان تا با هم آدم‌برفی بسازیم. برف سنگین است، راه را محکم بساز.']];
+const ENDING='یک سال با هم آب آوردیم، میوه چیدیم و آدم‌برفی ساختیم. باغ حالا سبز است. دستت درد نکند.';
+let seen=[0,0,0,0];try{const v=JSON.parse(localStorage.getItem('kariz.story')||'[]');seen=seen.map((_,k)=>+v[k]||0)}catch(e){}
+function face(si){ // چهرهٔ باغبان برای کارت داستان
+  const body=['#e86a8a','#f2a33a','#b5542d','#3f6fb5'][si];
+  const hat=si===3?'<path d="M26 44a24 24 0 0 1 48 0z" fill="#d6344a"/><circle cx="50" cy="18" r="7" fill="#fff"/><rect x="26" y="70" width="48" height="9" rx="4" fill="#ffd84a"/>'
+    :'<ellipse cx="50" cy="34" rx="40" ry="9" fill="#e2c275"/><path d="M31 33a19 19 0 0 1 38 0z" fill="#e2c275"/><path d="M31 31h38" stroke="#b5542d" stroke-width="4"/>';
+  return '<svg class="face" viewBox="0 0 100 100" aria-hidden="true" style="fill:initial;stroke:none"><ellipse cx="50" cy="96" rx="30" ry="22" fill="'+body+'"/><circle cx="50" cy="50" r="24" fill="#f2c9a0"/>'+hat+
+    '<circle cx="41" cy="52" r="3.4" fill="#2a2040"/><circle cx="59" cy="52" r="3.4" fill="#2a2040"/><path d="M41 61q9 8 18 0" fill="none" stroke="#2a2040" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="59" r="4" fill="#f29a8a" opacity=".6"/><circle cx="66" cy="59" r="4" fill="#f29a8a" opacity=".6"/></svg>';
+}
+function story(k){
+  paused=true;
+  const c=$('card');c.innerHTML='';c.className='card tale';
+  const f=el('div','who');f.innerHTML=face(k);f.appendChild(el('span','','باغبان'));c.appendChild(f);
+  const t=el('div','say');t.appendChild(el('h2','',STORY[k][0]));t.appendChild(el('p','',STORY[k][1]));t.appendChild(el('p','',STORY[k][2]));
+  const b=el('button','go','بزن برویم');b.onclick=()=>{seen[k]=1;try{localStorage.setItem('kariz.story',JSON.stringify(seen))}catch(e){}resume()};
+  const bar=el('div','bar');bar.appendChild(b);t.appendChild(bar);c.appendChild(t);
+  $('veil').hidden=false;
+}
 function card(title,text,btns,stars){
   const c=$('card');c.innerHTML='';c.className='card';
   c.appendChild(el('h2','',title));
