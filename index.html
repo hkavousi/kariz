@@ -6,7 +6,7 @@
 <title>کاریز</title>
 <meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با گره‌های نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. پنج مرحله با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   /* شب کویر: آسمان نیلی، خشت بنفش‌تیره، آب فیروزه‌ای درخشان، نی طلایی، ریگ گداخته */
@@ -59,6 +59,34 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .grid .n{font:400 24px/1 var(--display);color:var(--reed)}
 .grid .s{letter-spacing:2px;color:#4a4f86}
 .grid .s b{color:#ffd15c;font-weight:400}
+/* گوشی: نوار فشرده، برچسب کوتاه، و یادآوری چرخاندن در حالت عمودی */
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#veil{align-items:flex-start}
+.card{margin:auto}
+button .s{display:none}
+#rot{display:none;position:fixed;inset:0;z-index:5;background:rgba(8,10,28,.95);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#rot .ic{font-size:64px;line-height:1;color:var(--water)}
+#rot h2{font:400 26px/1.3 var(--display);margin:0;color:var(--reed)}
+@media (orientation:portrait) and (max-width:700px){#rot:not(.off){display:flex}}
+@media (max-width:860px),(max-height:520px){
+  body{font-size:13px}
+  header{padding:5px 10px;gap:5px 8px}
+  h1,.chip.opt{display:none}
+  #lvname{font-size:15px}
+  .chip{padding:0 8px}
+  button{padding:5px 9px}
+  button .l{display:none}
+  button .s{display:inline}
+  #hint{bottom:6px;font-size:12px}
+  .card{padding:14px 16px}
+  .card h2{font-size:24px}
+  .card p{margin-bottom:10px}
+  .card ul{display:none}
+  .stars{font-size:30px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .grid button{padding:6px}
+}
+@media (max-height:420px){#lvname{display:none}}
 </style>
 </head>
 <body>
@@ -68,11 +96,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
   <div class="chips">
     <span class="chip reed">گره <b id="cJ">۰</b></span>
     <span class="chip">آبِ رسیده <b id="cW">۰</b></span>
-    <span class="chip">آبِ چشمه <b id="cS">۰</b></span>
+    <span class="chip opt">آبِ چشمه <b id="cS">۰</b></span>
   </div>
   <div class="bar">
-    <button id="bFlow" class="go">باز کردن آب</button>
-    <button id="bUndo">برداشتن آخرین گره</button>
+    <button id="bFlow" class="go"><span class="l">باز کردن آب</span><span class="s">آب</span></button>
+    <button id="bUndo"><span class="l">برداشتن آخرین گره</span><span class="s">برگرد</span></button>
     <button id="bReset">از نو</button>
     <button id="bFast" class="tog" aria-pressed="false">تند</button>
     <button id="bMenu">مرحله‌ها</button>
@@ -85,6 +113,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
   <div id="hint"></div>
   <div id="veil"><div class="card" id="card"></div></div>
 </main>
+<div id="rot">
+  <div class="ic" aria-hidden="true">⟳</div>
+  <h2>گوشی را افقی بگیر</h2>
+  <p>صفحهٔ بازی پهن است و در حالت افقی بزرگ‌تر دیده می‌شود.</p>
+  <button id="bRot">همین‌طور ادامه می‌دهم</button>
+</div>
 <script>
 "use strict";
 const W=1000,H=600,G=0.05,DR=4.5,BT=3,NR=6,MINL=24,MAXL=118,SUB=3,DM=0.06;
@@ -209,7 +243,7 @@ const sfx={
 };
 function setSound(on){
   soundOn=on;try{localStorage.setItem('kariz.sound',on?'1':'0')}catch(e){}
-  $('bSound').setAttribute('aria-pressed',on);$('bSound').textContent=on?'صدا':'بی‌صدا';
+  $('bSound').setAttribute('aria-pressed',on);
   if(A.c)A.master.gain.setTargetAtTime(on?0.85:0,A.c.currentTime,0.05);
 }
 function setFast(on){fast=on;$('bFast').setAttribute('aria-pressed',on)}
@@ -271,8 +305,9 @@ function hud(){
   $('bUndo').disabled=S.nodes.length<=S.lv.anchors.length||S.status==='win';
 }
 const canEdit=()=>S.status==='build'||S.status==='flow';
+let hitR=13; // شعاع برداشتن گره؛ برای انگشت بزرگ‌تر می‌شود ولی همیشه کمتر از فاصلهٔ مجاز دو گره
 function nodeAt(x,y){
-  let k=-1,bd=13;
+  let k=-1,bd=hitR;
   S.nodes.forEach((n,i)=>{if(n.pin)return;const d=Math.hypot(n.x-x,n.y-y);if(d<bd){bd=d;k=i}});
   return k;
 }
@@ -629,7 +664,8 @@ function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.lef
 addEventListener('pointerdown',audioInit,true);
 addEventListener('keydown',audioInit,true);
 cv.addEventListener('pointermove',e=>{mouse=toWorld(e)});
-cv.addEventListener('pointerdown',e=>{mouse=toWorld(e)});
+cv.addEventListener('pointerdown',e=>{mouse=toWorld(e);hitR=e.pointerType==='mouse'?13:Math.min(22,Math.max(13,20/sc))});
+$('bRot').onclick=()=>{$('rot').classList.add('off');resize()};
 cv.addEventListener('pointerup',e=>{
   const m=toWorld(e),k=canEdit()?nodeAt(m.x,m.y):-1;
   if(k>=0)removeNode(k);else place(m.x,m.y);
