@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script async src="https://tapi.bale.ai/miniapp.js" onload="window.baleInit&&baleInit()"></script>
 <title>کاریز</title>
-<meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با پایه و نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. بیست مرحله در چهار فصل و ساعت‌های مختلف شبانه‌روز با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
+<meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. بیست مرحله در چهار فصل و ساعت‌های مختلف شبانه‌روز با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
 <meta name="theme-color" content="#0d1026">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -33,7 +33,9 @@ header{display:flex;align-items:center;gap:8px 14px;padding:6px 16px;background:
 h1{font:400 26px/1 var(--display);margin:0;color:var(--water);letter-spacing:.5px}
 #lvname{font:400 18px/1 var(--display);color:var(--reed)}
 .chips{display:flex;gap:8px;margin-inline-start:auto}
-.chip{border:1px solid var(--line);border-radius:999px;padding:1px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:1px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip svg{width:16px;height:16px;color:var(--water)}
+.chip.reed svg{color:var(--reed)}
 .chip b{color:var(--water);font-weight:600}
 .chip.reed b{color:var(--reed)}
 .bar{display:flex;gap:6px;flex-wrap:wrap}
@@ -83,7 +85,24 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .grid .t{font-size:11px;color:var(--muted);line-height:1.2}
 .card h3{font:400 19px/1 var(--display);color:var(--reed);margin:14px 0 6px;text-align:start}
-.card.wide{width:min(640px,100%)}
+.card.map{width:100%;max-width:1180px;padding:12px 14px}
+.maptop{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.maptop h2{margin:0;font-size:26px}
+.maptop .sub{color:var(--muted);font-size:13px}
+.maptop button{margin-inline-start:auto}
+.mapwrap{overflow-x:auto;overflow-y:hidden;border-radius:12px;border:1px solid var(--line);direction:ltr;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.map{position:relative}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;fill:initial;stroke:none}
+.node{position:absolute;transform:translate(-50%,-50%);width:var(--d);height:var(--d);border-radius:50%;padding:0;font:400 22px/1 var(--display);display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.node:active{transform:translate(-50%,-47%)}
+.node.done{background:var(--reed);color:#3a2c08;border-color:#fff}
+.node.cur{background:var(--water);color:#06302d;border-color:#fff;animation:pulse 1.4s infinite}
+.node:disabled{background:#3b405e;color:#b9bdd6;opacity:1;border-color:rgba(255,255,255,.3)}
+.node svg{width:45%;height:45%}
+.nlab{position:absolute;transform:translate(-50%,0);text-align:center;font-size:11px;line-height:1.3;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6);pointer-events:none;direction:rtl}
+.nlab .st{letter-spacing:1px;color:rgba(0,0,0,.45);text-shadow:none}
+.nlab .st b{color:#ffd15c;font-weight:400;text-shadow:0 1px 2px #000}
+@keyframes pulse{50%{box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 0 9px rgba(69,227,211,.4)}}
 .grid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px}
 .grid .n{font:400 24px/1 var(--display);color:var(--reed)}
 .grid .s{letter-spacing:2px;color:#4a4f86}
@@ -125,9 +144,9 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
   <h1>کاریز</h1>
   <span id="lvname"></span>
   <div class="chips">
-    <span class="chip reed">پایه <b id="cJ">۰</b></span>
-    <span class="chip">آبِ رسیده <b id="cW">۰</b></span>
-    <span class="chip opt">آبِ چشمه <b id="cS">۰</b></span>
+    <span class="chip reed" title="نی‌هایی که هنوز داری"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6"/><circle class="f" cx="6" cy="18" r="3.2"/><circle class="f" cx="18" cy="6" r="3.2"/></svg><b id="cJ">۰</b></span>
+    <span class="chip" title="مقداری که رسیده، از مقدار لازم"><svg viewBox="0 0 24 24" aria-hidden="true" id="icW"></svg><b id="cW">۰</b></span>
+    <span id="cS" hidden></span>
   </div>
   <button id="bPause" class="ico" aria-label="مکث و تنظیمات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
@@ -138,7 +157,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
     <div id="hint"></div>
   </div>
   <div id="dock">
-    <button id="bUndo" class="act" title="برداشتن آخرین پایه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>برگرد</span></button>
+    <button id="bUndo" class="act" title="برداشتن آخرین نی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>برگرد</span></button>
     <button id="bFlow" class="act big go" title="آب چشمه را راه بینداز"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.800a1 1 0 0 0 0-1.700l-11-6.800A1 1 0 0 0 8 5.2z"/></svg><span>شروع</span></button>
     <button id="bFast" class="act big tog" aria-pressed="false" title="تند کردن جریان" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 6l8 6-8 6zM13 6l8 6-8 6z"/></svg><span>تند</span></button>
     <button id="bReset" class="act" title="شروع دوبارهٔ همین مرحله"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg><span>از نو</span></button>
@@ -159,7 +178,7 @@ const W=1000,H=600,G=0.05,DR=4.5,BT=3,NR=6,MINL=24,MAXL=118,SUB=3,DM=0.06;
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
 
-/* مرحله‌ها: polys زمین، anchors میخ‌های ثابت، basin حوض، hot ریگ داغ، s3/s2 پایهٔ مانده برای سه و دو ستاره.
+/* مرحله‌ها: polys زمین، anchors میخ‌های ثابت، basin حوض، hot ریگ داغ، s3/s2 نیِ مانده برای سه و دو ستاره.
    پنج مرحلهٔ دست‌ساز (HAND) و بقیه با سازندهٔ mk از چند عدد ساخته می‌شوند. */
 const mirror=l=>{const mx=x=>W-x;return Object.assign({},l,{
   source:{x:mx(l.source.x),y:l.source.y,vx:-l.source.vx},
@@ -199,14 +218,14 @@ const HAND=[
   polys:[[[0,235],[300,262],[300,600],[0,600]],
          [[520,392],[600,400],[600,455],[720,455],[720,370],[1000,370],[1000,600],[520,600]]],
   anchors:[[300,268],[300,330],[520,398],[520,455]],hot:[],ghost:[[373,311],[447,355]],
-  hint:'روی حلقه‌های چشمک‌زن بزن تا پایه بگذاری. هر پایه با نی به دو پایهٔ نزدیکش وصل می‌شود. بعد «شروع» را بزن.'},
+  hint:'روی حلقه‌های چشمک‌زن بزن تا نی بگذاری. هر نی به دو تای نزدیکش وصل می‌شود. بعد «شروع» را بزن.'},
  {name:'درهٔ پهن',joints:13,water:280,need:130,s3:5,s2:2,
   source:{x:30,y:188,vx:0.6},basin:[842,350,948,398],tree:[976,300],
   polys:[[[0,200],[220,222],[220,600],[0,600]],
          [[470,380],[530,380],[542,600],[458,600]],
          [[780,330],[840,338],[840,398],[950,398],[950,300],[1000,300],[1000,600],[780,600]]],
   anchors:[[220,228],[220,292],[484,380],[516,380],[780,335],[780,398]],hot:[],
-  hint:'دره پهن‌تر است. زیر آب‌راهه یک ردیف پایه بگذار تا مثلث بسازد، و از ستون سنگی وسط کمک بگیر.'},
+  hint:'دره پهن‌تر است. زیر آب‌راهه یک ردیف نی بگذار تا مثلث بسازد، و از ستون سنگی وسط کمک بگیر.'},
  {name:'ریگ داغ',joints:14,water:300,need:120,s3:4,s2:2,
   source:{x:30,y:192,vx:0.6},basin:[762,428,878,472],tree:[940,350],
   polys:[[[0,205],[180,222],[180,420],[450,420],[470,395],[500,395],[520,420],[760,420],[760,472],[880,472],[880,350],[1000,350],[1000,600],[0,600]]],
@@ -229,7 +248,7 @@ const HAND=[
          [[840,432],[880,438],[880,492],[960,492],[960,400],[1000,400],[1000,600],[840,600]]],
   anchors:[[160,192],[160,255],[840,437],[840,500]],
   hot:[[402,318,598,330]],
-  hint:'تپهٔ میانی داغ است: آب نباید به آن بخورد، ولی پایه‌ها می‌توانند رویش بایستند.'}
+  hint:'تپهٔ میانی داغ است: آب نباید به آن بخورد، ولی نی‌ها می‌توانند رویش بایستند.'}
 ];
 const re=(l,o)=>Object.assign({},l,o);
 const LEVELS=[
@@ -386,13 +405,15 @@ function load(i){
      nodes:lv.anchors.map(a=>({x:a[0],y:a[1],px:a[0],py:a[1],pin:true,born:-99})),
      beams:[],drops:[],puffs:[],sparks:[],petals:[],shake:0,joints:lv.joints,emitted:0,collected:0,
      status:'build',frame:0,lastGain:0};
+  S.terr=terrain(lv,THEMES[i]);
+  $('icW').innerHTML=THEMES[i].fx==='snow'?'<circle class="f" cx="12" cy="12" r="8" style="color:#fff"/>':'<path class="f" d="M12 3c4 5 6 8.2 6 11a6 6 0 0 1-12 0c0-2.8 2-6 6-11z"/>';
   $('lvname').textContent='مرحلهٔ '+fa(i+1)+' · '+lv.name;
   $('hint').textContent=lv.hint;
   $('veil').hidden=true;paused=false;hud();
 }
 function hud(){
   $('cJ').textContent=fa(S.joints);
-  $('cW').textContent=fa(S.collected)+' از '+fa(S.lv.need);
+  $('cW').textContent=fa(S.collected)+' / '+fa(S.lv.need);
   $('cS').textContent=fa(S.lv.water-S.emitted);
   $('progI').style.width=Math.min(100,S.collected/S.lv.need*100)+'%';
   $('bFlow').hidden=S.status!=='build';$('bFast').hidden=S.status==='build';$('bFast').disabled=S.status!=='flow';
@@ -439,7 +460,7 @@ function undo(){if(S.nodes.length>S.lv.anchors.length)removeNode(S.nodes.length-
 function openWater(){
   if(S.status!=='build')return;
   S.status='flow';S.lastGain=S.frame;sfx.open();
-  $('hint').textContent='آب روان است. هنوز می‌توانی پایه بگذاری یا برداری.';hud();
+  $('hint').textContent=theme().se.flow+' هنوز می‌توانی نی بگذاری یا برداری.';hud();
 }
 
 /* ---------- فیزیک ---------- */
@@ -557,20 +578,20 @@ function win(){
   if(S.i+2>unlocked)unlocked=Math.min(LEVELS.length,S.i+2);
   try{localStorage.setItem('kariz.unlocked',unlocked);localStorage.setItem('kariz.stars',JSON.stringify(best))}catch(e){}
   const last=S.i===LEVELS.length-1;
-  const tip=st===3?'بهترین نتیجه.':'برای سه ستاره باید دست‌کم '+fa(lv.s3)+' پایه بماند.';
-  card(last?'همهٔ باغ سیراب شد':'نهال سیراب شد',
-    fa(S.joints)+' پایه برایت ماند. '+tip,
+  const tip=st===3?'بهترین نتیجه.':'برای سه ستاره باید دست‌کم '+fa(lv.s3)+' نی بماند.';
+  card(last?'یک سال کامل گذشت':theme().se.win,
+    fa(S.joints)+' نی برایت ماند. '+tip,
     last?[['مرحله‌ها',menu],['دوباره همین',()=>load(S.i)]]
         :[['مرحلهٔ بعد',()=>load(S.i+1)],['دوباره همین',()=>load(S.i)],['مرحله‌ها',menu]],st);
 }
 function fail(){
   S.status='fail';sfx.fail();
-  card('آب کم آمد','فقط '+fa(S.collected)+' قطره از '+fa(S.lv.need)+' به حوض رسید. آب‌راهه را محکم‌تر یا پرشیب‌تر بساز.',
+  card(theme().se.w+' کم آمد','فقط '+fa(S.collected)+' از '+fa(S.lv.need)+' رسید. راه را محکم‌تر یا پرشیب‌تر بساز.',
     [['دوباره',()=>load(S.i)],['مرحله‌ها',menu]]);
 }
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function card(title,text,btns,stars){
-  const c=$('card');c.innerHTML='';c.classList.remove('wide');
+  const c=$('card');c.innerHTML='';c.className='card';
   c.appendChild(el('h2','',title));
   if(stars){
     const s=el('div','stars');s.setAttribute('aria-label',fa(stars)+' ستاره از ۳');
@@ -589,29 +610,65 @@ function pause(){
   if(!$('veil').hidden)return;
   paused=true;
   card('مکث',$('lvname').textContent+' · '+theme().season+'، '+theme().time,[['ادامه',resume],['مرحله‌ها',menu]]);
+  const ul=el('ul');TIPS.forEach(t=>ul.appendChild(el('li','',t)));$('card').appendChild(ul);
   setRow($('card'));
 }
 function resume(){paused=false;$('veil').hidden=true}
+const TIPS=['روی صفحه بزن تا نی بگذاری؛ روی نیِ خودت بزن تا برش داری.',
+  'هر نی به دو تای نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
+  'نیِ سرخ‌شده نزدیک شکستن است. هرچه نیِ بیشتری بماند ستارهٔ بیشتری می‌گیری.'];
+const MAPSKY=[['#8fd0f0','#e4f6d8'],['#58b0e8','#f6e0a8'],['#f0a868','#f8dcb0'],['#9fb8d8','#eef4fa']];
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z"/></svg>';
+/* نقشهٔ مسیر: چهار فصل پشت‌سرهم، از بهار در سمت راست تا زمستان؛ راه از همهٔ مرحله‌ها می‌گذرد */
 function menu(){
   if(needReload){needReload();return}
   paused=true;
-  const c=$('card');c.innerHTML='';c.classList.add('wide');
-  c.appendChild(el('h2','','کاریز'));
-  c.appendChild(el('p','','آب چشمه را به نهال برسان.'));
-  let g;
-  LEVELS.forEach((lv,k)=>{
-    if(k%5===0){c.appendChild(el('h3','',SEASONS[k/5|0].name));g=el('div','grid');c.appendChild(g)}
-    const b=el('button');b.disabled=k>=unlocked;
-    b.appendChild(el('span','n',fa(k+1)));b.appendChild(el('span','',lv.name));b.appendChild(el('span','t',THEMES[k].time));
-    const s=el('span','s');s.setAttribute('aria-label',fa(best[k])+' ستاره');
-    for(let q=0;q<3;q++)s.appendChild(q<best[k]?el('b','','★'):document.createTextNode('★'));
-    b.appendChild(s);b.onclick=()=>load(k);g.appendChild(b);
+  const c=$('card');c.innerHTML='';c.className='card map';
+  const top=el('div','maptop');top.appendChild(el('h2','','کاریز'));
+  top.appendChild(el('span','sub','از بهار تا زمستان، از سپیده‌دم تا نیمه‌شب'));top.appendChild(sndBtn());c.appendChild(top);
+  const wrap=el('div','mapwrap'),map=el('div','map');wrap.appendChild(map);c.appendChild(wrap);
+  $('veil').hidden=false;setSound(soundOn);
+  const h=Math.max(180,Math.min(330,$('veil').clientHeight-104)),u=h/300,PW=520,TW=PW*4,N=LEVELS.length;
+  map.style.width=TW*u+'px';map.style.height=h+'px';
+  const X=k=>TW-(k+0.5)*(TW/N),Y=k=>[190,112,182,104,174][k%5];
+  let svg='<svg viewBox="0 0 '+TW+' 300" preserveAspectRatio="none" aria-hidden="true">';
+  SEASONS.forEach((se,si)=>{
+    const x0=TW-(si+1)*PW;
+    svg+='<defs><linearGradient id="ms'+si+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+MAPSKY[si][0]+'"/><stop offset="1" stop-color="'+MAPSKY[si][1]+'"/></linearGradient></defs>';
+    svg+='<rect x="'+x0+'" y="0" width="'+(PW+1)+'" height="300" fill="url(#ms'+si+')"/>';
+    for(const [base,k,col] of [[210,1.3+si,se.dunes[0]],[256,4.1+si,se.dunes[1]]]){
+      let d='M'+x0+' 300';for(let x=0;x<=PW;x+=20)d+=' L'+(x0+x)+' '+(base+dune((x0+x)*1.7,k)*0.8).toFixed(1);
+      svg+='<path d="'+d+' L'+(x0+PW+1)+' 300Z" fill="'+col+'"/>';
+    }
+    let q=si*7+3;const rn=()=>{q=(q*16807+11)%2147483647;return q/2147483647};
+    for(let i=0;i<28;i++){
+      const dx=(x0+rn()*PW).toFixed(0),dy=(rn()*300).toFixed(0);
+      if(si===0)svg+='<circle cx="'+dx+'" cy="'+(222+rn()*70).toFixed(0)+'" r="3" fill="'+(i%3?'#ffc2dc':'#ffffff')+'"/>';
+      else if(si===2)svg+='<ellipse cx="'+dx+'" cy="'+dy+'" rx="6" ry="3" transform="rotate('+(rn()*180|0)+' '+dx+' '+dy+')" fill="'+LEAF[i%4]+'" opacity=".85"/>';
+      else if(si===3)svg+='<circle cx="'+dx+'" cy="'+dy+'" r="'+(1.5+rn()*2).toFixed(1)+'" fill="#ffffff" opacity=".9"/>';
+    }
+    if(si===1)svg+='<circle cx="'+(x0+86)+'" cy="60" r="46" fill="#fff6c8" opacity=".35"/><circle cx="'+(x0+86)+'" cy="60" r="29" fill="#fff6c8"/>';
+    svg+='<text x="'+(x0+PW/2)+'" y="44" text-anchor="middle" font-family="Lalezar,Segoe UI,sans-serif" font-size="34" fill="#ffffff" stroke="rgba(0,0,0,.35)" stroke-width="5" paint-order="stroke">'+se.name+'</text>';
   });
-  const ul=el('ul');
-  ['روی صفحه بزن تا پایه بگذاری؛ روی پایهٔ خودت بزن تا برش داری.',
-   'هر پایه با نی به دو پایهٔ نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
-   'نیِ سرخ‌شده نزدیک شکستن است. هرچه پایهٔ بیشتری بماند ستارهٔ بیشتری می‌گیری.'].forEach(t=>ul.appendChild(el('li','',t)));
-  c.appendChild(ul);setRow(c);$('veil').hidden=false;
+  let d='';
+  for(let k=0;k<N;k++){const x=X(k),y=Y(k);if(!k)d='M'+x+' '+y;else{const mx=(X(k-1)+x)/2;d+=' C'+mx+' '+Y(k-1)+' '+mx+' '+y+' '+x+' '+y}}
+  svg+='<path d="'+d+'" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="16" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#fff7dc" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 17"/></svg>';
+  map.innerHTML=svg;
+  const D=Math.max(38,Math.round(58*u));let cur=0;
+  LEVELS.forEach((lv,k)=>{
+    const open=k<unlocked,b=el('button','node'+(!open?'':best[k]?' done':' cur'),open?fa(k+1):'');
+    if(open&&!best[k])cur=k;else if(open&&k>cur&&k===unlocked-1)cur=k;
+    b.disabled=!open;if(!open)b.innerHTML=LOCK;
+    b.style.left=X(k)*u+'px';b.style.top=Y(k)*u+'px';b.style.setProperty('--d',D+'px');
+    b.title=lv.name+' · '+THEMES[k].time;
+    b.setAttribute('aria-label','مرحلهٔ '+fa(k+1)+'، '+lv.name+'، '+THEMES[k].time+(open?'، '+fa(best[k])+' ستاره':'، قفل'));
+    b.onclick=()=>load(k);map.appendChild(b);
+    const lab=el('div','nlab');lab.style.left=X(k)*u+'px';lab.style.top=(Y(k)*u+D/2+3)+'px';
+    lab.appendChild(el('div','',lv.name));
+    const st=el('div','st');for(let q=0;q<3;q++)st.appendChild(q<best[k]?el('b','','★'):document.createTextNode('★'));
+    lab.appendChild(st);map.appendChild(lab);
+  });
+  wrap.scrollLeft=X(cur)*u-wrap.clientWidth/2;
 }
 
 /* ---------- نقاشی ---------- */
@@ -629,15 +686,15 @@ const TIMES=[
  {name:'نیمه‌شب',sky:['#04111f','#0b3a4a','#2e7868'],star:.9,body:null,dark:.68,tint:'#05181e',fly:true,aurora:true}
 ];
 const SEASONS=[
- {name:'بهار',dunes:['#86c46e','#63a556'],gnd:['#6f9c4a','#2f4f28','#c6ee9a'],haze:'#dff2d2',fx:'petal'},
- {name:'تابستان',dunes:['#e0b572','#cb985a'],gnd:['#b27c46','#5f3a20','#f4dca6'],haze:'#f2d6a0',fx:null},
- {name:'پاییز',dunes:['#c4623a','#96432e'],gnd:['#7a4630','#331a14','#f0a860'],haze:'#f6dcb4',fx:'leaf'},
- {name:'زمستان',dunes:['#e6eef6','#c2d0e2'],gnd:['#93a6c0','#3c4a62','#ffffff'],haze:'#eef4fa',fx:'snow'}
+ {name:'بهار',win:'نهال شکوفه داد',w:'آب',flow:'آب روان است.',capc:'#8fd45e',dunes:['#86c46e','#63a556'],gnd:['#6f9c4a','#2f4f28','#c6ee9a'],haze:'#dff2d2',fx:'petal'},
+ {name:'تابستان',win:'درخت میوه داد',w:'آب',flow:'آب روان است.',capc:'#f3deaa',dunes:['#e0b572','#cb985a'],gnd:['#b27c46','#5f3a20','#f4dca6'],haze:'#f2d6a0',fx:null},
+ {name:'پاییز',win:'انارها رسیدند',w:'آب',flow:'آب روان است.',capc:'#dc9440',dunes:['#c4623a','#96432e'],gnd:['#7a4630','#331a14','#f0a860'],haze:'#f6dcb4',fx:'leaf'},
+ {name:'زمستان',win:'آدم‌برفی ساخته شد',w:'برف',flow:'برف می‌غلتد.',capc:'#ffffff',dunes:['#e6eef6','#c2d0e2'],gnd:['#93a6c0','#3c4a62','#ffffff'],haze:'#eef4fa',fx:'snow'}
 ];
 const THEMES=LEVELS.map((l,i)=>{
   const se=SEASONS[Math.min(3,i/5|0)],t=TIMES[i%5],d=t.dark;
-  return {season:se.name,time:t.name,sky:[t.sky[0],t.sky[1],t.sky[2]||se.haze],star:t.star,body:t.body,cloud:t.cloud,aurora:t.aurora,
-    fly:t.fly&&se.fx!=='snow',fx:se.fx,cap:se.fx==='snow',
+  return {season:se.name,time:t.name,se,si:Math.min(3,i/5|0),sky:[t.sky[0],t.sky[1],t.sky[2]||se.haze],star:t.star,body:t.body,cloud:t.cloud,aurora:t.aurora,
+    fly:t.fly&&se.fx!=='snow',fx:se.fx,cap:se.fx==='snow',capc:mix(se.capc,t.tint,d*.6),
     dunes:se.dunes.map(c=>mix(c,t.tint,d)),gnd:[mix(se.gnd[0],t.tint,d),mix(se.gnd[1],t.tint,d),mix(se.gnd[2],t.tint,d*.55)],
     w:t.day?[[14,150,176],[170,238,246],'rgba(10,110,140,.55)']:[[58,214,204],[190,252,246],'rgba(69,227,211,.7)']};
 });
@@ -645,6 +702,53 @@ const theme=()=>THEMES[S?S.i:0];
 /* ریزه‌های فصل: شکوفه در بهار، برگ در پاییز، برف در زمستان */
 const amb=[];for(let i=0,q=11;i<46;i++){q=(q*16807)%2147483647;const x=q%W;q=(q*16807)%2147483647;amb.push([x,q%H,0.5+(q%7)/7,(q%63)/10])}
 const LEAF=['#e8892e','#d9542b','#f1c13c','#b5462a'];
+/* صخره‌ها: گوشه‌های گرد، لایه‌های سنگ، سایهٔ لبه و روکش فصل روی سطح بالا (چمن، شن، برگ، برف).
+   فقط ظاهر است؛ شکل برخورد همان چندضلعی مرحله می‌ماند. */
+function terrain(lv,T){
+  const K=2,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.scale(K,K);
+  const onEdge=v=>v[0]<=0||v[0]>=W||v[1]>=H||v[1]<=0;
+  let seed=lv.polys.length*977+lv.joints*131+7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(const p of lv.polys){
+    const n=p.length,path=new Path2D();
+    path.moveTo((p[n-1][0]+p[0][0])/2,(p[n-1][1]+p[0][1])/2);
+    for(let i=0;i<n;i++){const v=p[i],w=p[(i+1)%n];
+      if(onEdge(v))path.lineTo(v[0],v[1]);else path.arcTo(v[0],v[1],(v[0]+w[0])/2,(v[1]+w[1])/2,10)}
+    path.closePath();
+    let y0=H,x0=W,x1=0;for(const v of p){y0=Math.min(y0,v[1]);x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0])}
+    const tg=x.createLinearGradient(0,y0,0,H);tg.addColorStop(0,T.gnd[0]);tg.addColorStop(1,T.gnd[1]);
+    x.fillStyle=tg;x.fill(path);
+    x.save();x.clip(path);
+    x.strokeStyle='rgba(0,0,0,.14)';x.lineWidth=1.5;
+    for(let y=y0+20+rnd()*10;y<H;y+=18+rnd()*18){const ph=rnd()*6;x.beginPath();
+      for(let q=x0-10;q<=x1+10;q+=20)x.lineTo(q,y+Math.sin(q*0.021+ph)*5+Math.sin(q*0.073+ph*2)*2);x.stroke()}
+    for(let q=0,m=Math.round((x1-x0)*(H-y0)/1400);q<m;q++){
+      const px=x0+rnd()*(x1-x0),py=y0+8+rnd()*(H-y0),r=1+rnd()*2.4;
+      x.fillStyle=q%2?'rgba(255,255,255,.08)':'rgba(0,0,0,.14)';x.beginPath();x.ellipse(px,py,r*1.6,r,rnd()*3,0,7);x.fill()}
+    x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=14;x.stroke(path);
+    x.restore();
+    x.strokeStyle=T.gnd[2];x.globalAlpha=.3;x.lineWidth=1.5;x.stroke(path);x.globalAlpha=1;
+    x.lineCap='round';
+    for(let i=0;i<n;i++){
+      const a=p[i],b=p[(i+1)%n],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey);
+      if(Math.abs(ex)<Math.abs(ey)*0.8||L<8)continue;
+      const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(!inPoly(mx,my+4,p)||inPoly(mx,my-4,p))continue;
+      const ux=ex/L,uy=ey/L,in0=onEdge(a)?0:5,in1=onEdge(b)?0:5,up=T.cap?4:2.5;
+      const ax=a[0]+ux*in0,ay=a[1]+uy*in0,bx=b[0]-ux*in1,by=b[1]-uy*in1;
+      x.strokeStyle=T.capc;x.lineWidth=T.cap?10:7;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+      x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=1.6;x.beginPath();x.moveTo(ax,ay-up);x.lineTo(bx,by-up);x.stroke();
+      for(let d=8+rnd()*8;d<L-8;d+=7+rnd()*12){
+        const gx=a[0]+ux*d,gy=a[1]+uy*d;
+        if(T.fx==='snow'){x.fillStyle=T.capc;x.beginPath();x.arc(gx,gy-2,3+rnd()*4,Math.PI,0);x.fill()}
+        else if(T.fx){
+          const h=4+rnd()*7,l=rnd()*4-2;x.strokeStyle=T.capc;x.lineWidth=1.6;x.beginPath();
+          x.moveTo(gx,gy-2);x.lineTo(gx+l,gy-2-h);x.moveTo(gx+3,gy-2);x.lineTo(gx+3+l*1.5,gy-2-h*.7);x.stroke();
+          if(rnd()<.16){x.fillStyle=T.fx==='leaf'?LEAF[(d|0)%4]:'#ffd0e4';x.beginPath();x.arc(gx+l,gy-3-h,2,0,7);x.fill()}
+        }else if(rnd()<.45){x.fillStyle=T.capc;x.beginPath();x.ellipse(gx,gy-3,2+rnd()*3,1.6+rnd()*1.4,0,0,7);x.fill()}
+      }
+    }
+  }
+  return c;
+}
 function season(T,F){
   if(!T.fx)return;
   amb.forEach((a,k)=>{
@@ -697,6 +801,11 @@ const spr=document.createElement('canvas');spr.width=spr.height=SR*2;
  gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=gr;sx.fillRect(0,0,SR*2,SR*2)}
 function drawWater(){
   const D=S.drops;if(!D.length)return;const TW=theme().w,c0=TW[0],c1=TW[1];
+  if(theme().cap){ // زمستان: گلوله‌های برف
+    ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(130,155,195,.7)';ctx.lineWidth=1;
+    for(const d of D){ctx.beginPath();ctx.arc(d.x,d.y,DR*0.95,0,7);ctx.fill();ctx.stroke()}
+    return;
+  }
   wx.globalCompositeOperation='source-over';wx.clearRect(0,0,wc.width,wc.height);
   wx.globalCompositeOperation='lighter';
   for(const d of D)wx.drawImage(spr,d.x*WS-SR,d.y*WS-SR);
@@ -716,17 +825,43 @@ function resize(){
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   sc=Math.min(w/W,h/H);ox=(w-W*sc)/2;oy=(h-H*sc)/2;
 }
-function tree(x,y,p){
-  const h=18+70*p,sw=Math.sin(S.frame*0.025)*3*p;
+/* هدف هر فصل: بهار نهال پرشکوفه، تابستان درخت میوه، پاییز درخت انار، زمستان آدم‌برفی */
+const LEAFC=[['#57d68f','#3fbf7c'],['#3fae5a','#2f9148'],['#e8892e','#d9542b'],null];
+function tree(x,y,p,T){
+  if(T.si===3)return snowman(x,y,p);
+  const h=18+70*p,sw=Math.sin(S.frame*0.025)*3*p,lc=LEAFC[T.si];
   ctx.strokeStyle='#9a7650';ctx.lineWidth=2+3*p;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-6*p,y-h*0.5,x+sw,y-h);ctx.stroke();
   const L=[[0,-1,9],[-13,-.8,7],[12,-.78,7],[-8,-1.12,7],[9,-1.1,7],[-19,-.6,6],[18,-.58,6],[0,-1.25,6]];
-  const n=Math.max(1,Math.round(p*L.length));
+  const n=Math.max(1,Math.round(p*L.length)),pts=[];
   for(let i=0;i<n;i++){
     const lx=x+L[i][0]*(0.5+0.5*p)+sw*(-L[i][1]),ly=y+h*L[i][1],r=L[i][2]*(0.6+0.4*p);
-    ctx.fillStyle=i%2?'#57d68f':'#3fbf7c';ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.fill();
-    if(p>=1&&i%2===0){ctx.fillStyle='#ffb3d1';ctx.beginPath();ctx.arc(lx+3,ly-3,2.6,0,7);ctx.fill()}
+    ctx.fillStyle=lc[i%2];ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.fill();pts.push([lx,ly,r]);
   }
+  pts.forEach(([lx,ly,r],i)=>{
+    if(T.si===0){ // شکوفه: از نیمهٔ راه کم‌کم باز می‌شود
+      if(p<0.35+i*0.06)return;
+      for(const [dx,dy] of [[3,-3],[-4,2],[1,5]]){if(p<1&&dx<0)continue;ctx.fillStyle=dx===1?'#ffffff':'#ffb3d1';ctx.beginPath();ctx.arc(lx+dx,ly+dy,2.6,0,7);ctx.fill()}
+    }else if(i%2===0&&p>=0.6+i*0.04){ // میوه یا انار
+      const fr=Math.min(4.6,2+(p-0.6)*7);
+      ctx.fillStyle=T.si===1?(i%4?'#ff5a4a':'#ffb02e'):'#c4183a';ctx.beginPath();ctx.arc(lx+2,ly+r*0.5,fr,0,7);ctx.fill();
+      if(T.si===2){ctx.fillStyle='#8f0f28';ctx.beginPath();ctx.moveTo(lx,ly+r*0.5-fr);ctx.lineTo(lx+2,ly+r*0.5-fr-3);ctx.lineTo(lx+4,ly+r*0.5-fr);ctx.fill()}
+      ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(lx+0.8,ly+r*0.5-fr*0.35,fr*0.28,0,7);ctx.fill();
+    }
+  });
+}
+function snowman(x,y,p){
+  const cl=v=>Math.max(0,Math.min(1,v)),a=cl(p/0.4),b=cl((p-0.4)/0.3),c=cl((p-0.7)/0.22);
+  const ball=(cx,cy,r)=>{if(r<1)return;const g=ctx.createRadialGradient(cx-r*0.3,cy-r*0.35,r*0.1,cx,cy,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#c9d8ea');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.strokeStyle='rgba(120,145,180,.55)';ctx.lineWidth=1.2;ctx.stroke()};
+  const r1=6+16*a,r2=14*b,r3=10*c,y1=y-r1+3,y2=y1-r1-r2*0.75,y3=y2-r2-r3*0.75;
+  ball(x,y1,r1);ball(x,y2,r2);ball(x,y3,r3);
+  if(b>=1){ctx.strokeStyle='#7a5a3a';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-12,y2-2);ctx.lineTo(x-28,y2-14);ctx.moveTo(x+12,y2-2);ctx.lineTo(x+28,y2-14);ctx.stroke();
+    ctx.fillStyle='#2a2f4a';for(const dy of [-5,2])ctx.fillRect(x-1.2,y2+dy,2.4,2.4)}
+  if(c>=0.9){ctx.fillStyle='#2a2f4a';ctx.beginPath();ctx.arc(x-3.5,y3-2,1.3,0,7);ctx.arc(x+3.5,y3-2,1.3,0,7);ctx.fill();
+    ctx.fillStyle='#ff8a2a';ctx.beginPath();ctx.moveTo(x,y3+0.5);ctx.lineTo(x+9,y3+2.5);ctx.lineTo(x,y3+4);ctx.fill()}
+  if(p>=1){ctx.fillStyle='#d6344a';ctx.fillRect(x-8,y3+r3-3,16,4);ctx.fillRect(x+3,y3+r3-1,4,9);
+    ctx.fillStyle='#2a2f4a';ctx.fillRect(x-9,y3-r3-1,18,3);ctx.fillRect(x-6,y3-r3-11,12,10)}
 }
 function draw(){
   const lv=S.lv,F=S.frame,T=theme();
@@ -743,12 +878,8 @@ function draw(){
     for(let x=0;x<=W;x+=20)ctx.lineTo(x,base+dune(x,k));
     ctx.lineTo(W,H);ctx.closePath();ctx.fill();
   }
-  // زمین
-  for(const p of lv.polys){
-    ctx.beginPath();p.forEach((v,k)=>k?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();
-    const tg=ctx.createLinearGradient(0,120,0,H);tg.addColorStop(0,T.gnd[0]);tg.addColorStop(1,T.gnd[1]);
-    ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle=T.gnd[2];ctx.lineWidth=T.cap?4.5:2.5;ctx.lineJoin='round';ctx.stroke();
-  }
+  // زمین (یک بار هنگام باز شدن مرحله کشیده شده)
+  ctx.drawImage(S.terr,0,0,W,H);
   // ریگ داغ
   for(const h of lv.hot){
     const gg=ctx.createLinearGradient(0,h[1]-22,0,h[3]);
@@ -762,16 +893,16 @@ function draw(){
   const bs=lv.basin,pr=Math.min(1,S.collected/lv.need),bh=(bs[3]-bs[1]+6)*pr*.85;
   if(bh>1){
     const top=bs[3]-bh,wg=ctx.createLinearGradient(0,top,0,bs[3]);
-    wg.addColorStop(0,'rgba(120,240,228,.95)');wg.addColorStop(1,'rgba(30,150,160,.9)');
+    wg.addColorStop(0,T.cap?'#ffffff':'rgba(120,240,228,.95)');wg.addColorStop(1,T.cap?'#c3d2e6':'rgba(30,150,160,.9)');
     ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(bs[0]-2,bs[3]);
     for(let x=bs[0]-2;x<=bs[2]+2;x+=4)ctx.lineTo(x,top+Math.sin(x*0.15+F*0.09)*1.6);
     ctx.lineTo(bs[2]+2,bs[3]);ctx.closePath();ctx.fill();
   }
-  tree(lv.tree[0],lv.tree[1],pr);
+  tree(lv.tree[0],lv.tree[1],pr,T);
   // دهانهٔ چشمه
   const s=lv.source,dir=Math.sign(s.vx);
   ctx.fillStyle='#c48a60';ctx.beginPath();ctx.roundRect(s.x-dir*26-13,s.y-11,26,20,6);ctx.fill();
-  ctx.fillStyle='#45e3d3';ctx.beginPath();ctx.arc(s.x-dir*14,s.y-1,4+Math.sin(F*0.1)*0.8,0,7);ctx.fill();
+  ctx.fillStyle=T.cap?'#ffffff':'#45e3d3';ctx.beginPath();ctx.arc(s.x-dir*14,s.y-1,4+Math.sin(F*0.1)*0.8,0,7);ctx.fill();
 
   drawWater();
   // نی‌ها: بندبند، و هرچه بیشتر کش بیایند سرخ‌تر
@@ -812,7 +943,7 @@ function draw(){
     ctx.globalAlpha=al*0.35;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
     ctx.globalAlpha=al;ctx.beginPath();ctx.arc(x,y,1.6,0,7);ctx.fill();
   }
-  ctx.fillStyle='#ffb3d1';
+  ctx.fillStyle=T.si===3?'#ffffff':T.si===2?'#e8892e':T.si===1?'#7fd66a':'#ffb3d1';
   for(const p of S.petals){ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*1.6,p.r,p.ph+F*0.03,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   // پیش‌نمایش گره
