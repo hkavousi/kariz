@@ -1,6 +1,6 @@
 // کاریز: ذخیرهٔ بازی روی دستگاه تا بدون اینترنت هم اجرا شود.
 // با هر تغییر در فایل‌های بازی، شمارهٔ زیر را یکی بالا ببر.
-const CACHE = 'kariz-v8';
+const CACHE = 'kariz-v9';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png',
   'lalezar-arabic.woff2', 'lalezar-latin.woff2'];
 
