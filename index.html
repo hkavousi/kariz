@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script async src="https://tapi.bale.ai/miniapp.js" onload="window.baleInit&&baleInit()"></script>
 <title>کاریز</title>
-<meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با گره‌های نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. پنج مرحله با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
+<meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با پایه و نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. پنج مرحله با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
 <meta name="theme-color" content="#0d1026">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -56,17 +56,17 @@ main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 /* سکوی دکمه‌های بازی: کنار صفحه در حالت افقی، پایین صفحه در حالت عمودی؛ هیچ‌وقت روی خود بازی نمی‌افتد */
 #dock{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 button.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:64px;height:54px;padding:0;border-radius:14px;font-size:12px;line-height:1.3}
-button.act.big{width:120px;height:58px;font:400 17px/1.2 var(--display);flex-direction:row;gap:8px;border-radius:16px}
-button.act.big svg{width:24px;height:24px}
+button.act.big{width:72px;height:66px;font-size:13px;font-weight:600;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+button.act.big svg{width:28px;height:28px}
 button.act.big.tog[aria-pressed="true"]{background:var(--reed);color:#3a2c08;border-color:var(--reed)}
 @media (min-aspect-ratio:5/3){
   main{flex-direction:row}
   #dock{order:-1;flex-direction:column;padding:8px;border-top:0;border-inline-end:1px solid var(--line)}
-  button.act.big{width:72px;height:72px;flex-direction:column;gap:2px;font-size:15px}
 }
 .set{display:flex;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
-#hint{position:absolute;inset-inline:16px;bottom:18px;text-align:center;color:var(--muted);pointer-events:none;text-shadow:0 1px 4px #000}
+#hint{position:absolute;inset-inline:16px;bottom:14px;width:fit-content;max-width:calc(100% - 32px);margin-inline:auto;text-align:center;color:var(--ink);pointer-events:none;background:rgba(8,10,28,.62);border-radius:14px;padding:2px 14px}
+#hint:empty{display:none}
 #veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,10,28,.74);padding:16px;overflow:auto}
 #veil[hidden]{display:none}
 .card{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;text-align:center;animation:rise .35s ease-out}
@@ -101,6 +101,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
   .chip{padding:0 8px}
   button{padding:5px 9px}
   button.act{width:54px;height:46px}
+  button.act.big{width:64px;height:58px}
   #dock{gap:10px;padding:6px}
   #hint{bottom:6px;font-size:12px}
   .card{padding:14px 16px}
@@ -120,7 +121,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
   <h1>کاریز</h1>
   <span id="lvname"></span>
   <div class="chips">
-    <span class="chip reed">گره <b id="cJ">۰</b></span>
+    <span class="chip reed">پایه <b id="cJ">۰</b></span>
     <span class="chip">آبِ رسیده <b id="cW">۰</b></span>
     <span class="chip opt">آبِ چشمه <b id="cS">۰</b></span>
   </div>
@@ -133,8 +134,8 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
     <div id="hint"></div>
   </div>
   <div id="dock">
-    <button id="bUndo" class="act" title="برداشتن آخرین گره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>برگرد</span></button>
-    <button id="bFlow" class="act big go" title="چشمه را باز کن"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 3c4 5 6 8.2 6 11a6 6 0 0 1-12 0c0-2.8 2-6 6-11z"/></svg><span>جاری کن</span></button>
+    <button id="bUndo" class="act" title="برداشتن آخرین پایه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>برگرد</span></button>
+    <button id="bFlow" class="act big go" title="آب چشمه را راه بینداز"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.800a1 1 0 0 0 0-1.700l-11-6.800A1 1 0 0 0 8 5.2z"/></svg><span>شروع</span></button>
     <button id="bFast" class="act big tog" aria-pressed="false" title="تند کردن جریان" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 6l8 6-8 6zM13 6l8 6-8 6z"/></svg><span>تند</span></button>
     <button id="bReset" class="act" title="شروع دوبارهٔ همین مرحله"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg><span>از نو</span></button>
   </div>
@@ -161,14 +162,14 @@ const LEVELS=[
   polys:[[[0,235],[300,262],[300,600],[0,600]],
          [[520,392],[600,400],[600,455],[720,455],[720,370],[1000,370],[1000,600],[520,600]]],
   anchors:[[300,268],[300,330],[520,398],[520,455]],hot:[],ghost:[[373,311],[447,355]],
-  hint:'روی حلقه‌های چشمک‌زن بزن تا گره بگذاری. هر گره به دو گرهٔ نزدیکش وصل می‌شود. بعد «جاری کن» را بزن.'},
+  hint:'روی حلقه‌های چشمک‌زن بزن تا پایه بگذاری. هر پایه با نی به دو پایهٔ نزدیکش وصل می‌شود. بعد «شروع» را بزن.'},
  {name:'درهٔ پهن',joints:13,water:280,need:130,s3:5,s2:2,
   source:{x:30,y:188,vx:0.6},basin:[842,350,948,398],tree:[976,300],
   polys:[[[0,200],[220,222],[220,600],[0,600]],
          [[470,380],[530,380],[542,600],[458,600]],
          [[780,330],[840,338],[840,398],[950,398],[950,300],[1000,300],[1000,600],[780,600]]],
   anchors:[[220,228],[220,292],[484,380],[516,380],[780,335],[780,398]],hot:[],
-  hint:'دره پهن‌تر است. زیر آب‌راهه یک ردیف گرهٔ پایینی بگذار تا مثلث بسازد، و از ستون سنگی وسط کمک بگیر.'},
+  hint:'دره پهن‌تر است. زیر آب‌راهه یک ردیف پایه بگذار تا مثلث بسازد، و از ستون سنگی وسط کمک بگیر.'},
  {name:'ریگ داغ',joints:14,water:300,need:120,s3:4,s2:2,
   source:{x:30,y:192,vx:0.6},basin:[762,428,878,472],tree:[940,350],
   polys:[[[0,205],[180,222],[180,420],[450,420],[470,395],[500,395],[520,420],[760,420],[760,472],[880,472],[880,350],[1000,350],[1000,600],[0,600]]],
@@ -200,7 +201,7 @@ try{
   soundOn=localStorage.getItem('kariz.sound')!=='0';
   const b=JSON.parse(localStorage.getItem('kariz.stars')||'[]');best=best.map((v,k)=>+b[k]||0);
 }catch(e){}
-let S=null, mouse=null;
+let S=null, mouse=null, needReload=null;
 const cv=$('cv'),ctx=cv.getContext('2d');
 let sc=1,ox=0,oy=0,dpr=1;
 
@@ -374,7 +375,7 @@ function undo(){if(S.nodes.length>S.lv.anchors.length)removeNode(S.nodes.length-
 function openWater(){
   if(S.status!=='build')return;
   S.status='flow';S.lastGain=S.frame;sfx.open();
-  $('hint').textContent='آب روان است. هنوز می‌توانی گره بگذاری یا برداری.';hud();
+  $('hint').textContent='آب روان است. هنوز می‌توانی پایه بگذاری یا برداری.';hud();
 }
 
 /* ---------- فیزیک ---------- */
@@ -492,9 +493,9 @@ function win(){
   if(S.i+2>unlocked)unlocked=Math.min(LEVELS.length,S.i+2);
   try{localStorage.setItem('kariz.unlocked',unlocked);localStorage.setItem('kariz.stars',JSON.stringify(best))}catch(e){}
   const last=S.i===LEVELS.length-1;
-  const tip=st===3?'بهترین نتیجه.':'برای سه ستاره باید دست‌کم '+fa(lv.s3)+' گره بماند.';
+  const tip=st===3?'بهترین نتیجه.':'برای سه ستاره باید دست‌کم '+fa(lv.s3)+' پایه بماند.';
   card(last?'همهٔ باغ سیراب شد':'نهال سیراب شد',
-    fa(S.joints)+' گره برایت ماند. '+tip,
+    fa(S.joints)+' پایه برایت ماند. '+tip,
     last?[['مرحله‌ها',menu],['دوباره همین',()=>load(S.i)]]
         :[['مرحلهٔ بعد',()=>load(S.i+1)],['دوباره همین',()=>load(S.i)],['مرحله‌ها',menu]],st);
 }
@@ -528,6 +529,7 @@ function pause(){
 }
 function resume(){paused=false;$('veil').hidden=true}
 function menu(){
+  if(needReload){needReload();return}
   paused=true;
   const c=$('card');c.innerHTML='';
   c.appendChild(el('h2','','کاریز'));
@@ -542,9 +544,9 @@ function menu(){
   });
   c.appendChild(g);
   const ul=el('ul');
-  ['روی صفحه بزن تا گره بگذاری؛ روی گرهٔ خودت بزن تا برش داری.',
-   'هر گره به دو گرهٔ نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
-   'نیِ سرخ‌شده نزدیک شکستن است. هرچه گرهٔ بیشتری بماند ستارهٔ بیشتری می‌گیری.'].forEach(t=>ul.appendChild(el('li','',t)));
+  ['روی صفحه بزن تا پایه بگذاری؛ روی پایهٔ خودت بزن تا برش داری.',
+   'هر پایه با نی به دو پایهٔ نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
+   'نیِ سرخ‌شده نزدیک شکستن است. هرچه پایهٔ بیشتری بماند ستارهٔ بیشتری می‌گیری.'].forEach(t=>ul.appendChild(el('li','',t)));
   c.appendChild(ul);setRow(c);$('veil').hidden=false;
 }
 
@@ -552,6 +554,54 @@ function menu(){
 const stars=[],flies=[];
 for(let i=0,s=7;i<90;i++){s=(s*16807)%2147483647;const x=s%W;s=(s*16807)%2147483647;const y=s%330;stars.push([x,y,(s%3)*0.4+0.5])}
 for(let i=0;i<16;i++)flies.push({x:Math.random()*W,y:120+Math.random()*380,a:Math.random()*6,b:Math.random()*6,s:0.4+Math.random()*0.5});
+/* صحنهٔ هر مرحله: رنگ آسمان، خورشید یا ماه، تپه‌ها، زمین و رنگ آب */
+const THEMES=[
+ {name:'سپیده‌دم',sky:['#2b2f6b','#c06a8e','#ffc48c'],star:.35,body:{k:'sun',x:735,y:372,r:40,c:'#fff0c4',g:'255,214,150'},
+  dunes:['#7a4f8c','#5d3c76'],gnd:['#5c4280','#2a1c44','#d0a6dc'],fly:false,
+  w:[[58,214,204],[190,252,246],'rgba(69,227,211,.7)']},
+ {name:'نیم‌روز',sky:['#1f6fb8','#63aede','#f2d6a0'],star:0,body:{k:'sun',x:790,y:86,r:30,c:'#fffbe0',g:'255,244,190'},
+  dunes:['#e0b572','#cb985a'],gnd:['#b27c46','#5f3a20','#f4dca6'],fly:false,cloud:true,
+  w:[[14,150,176],[170,238,246],'rgba(10,110,140,.55)']},
+ {name:'غروب',sky:['#27174a','#b23c5c','#ff9c4c'],star:.3,body:{k:'sun',x:470,y:398,r:66,c:'#ffd27a',g:'255,160,80'},
+  dunes:['#7c2f4c','#5a2142'],gnd:['#5e2b40','#241026','#e89070'],fly:false,
+  w:[[58,214,204],[190,252,246],'rgba(69,227,211,.7)']},
+ {name:'شب مهتاب',sky:['#050a22','#10305a','#2c5e80'],star:1,body:{k:'moon',x:205,y:92,r:36,c:'#f1efe0',g:'200,225,255'},
+  dunes:['#183654','#102741'],gnd:['#2b4863','#0d1a2b','#86bcdc'],fly:true,
+  w:[[70,224,214],[200,255,250],'rgba(90,235,225,.75)']},
+ {name:'شفق',sky:['#04111f','#0b3a4a','#2e7868'],star:.9,body:null,
+  dunes:['#123b3d','#0c2b2f'],gnd:['#1f4b45','#091f1e','#84dcbc'],fly:true,aurora:true,
+  w:[[90,226,236],[214,255,255],'rgba(120,235,245,.75)']}
+];
+const theme=()=>THEMES[(S?S.i:0)%THEMES.length];
+function sky(T,F){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,T.sky[0]);g.addColorStop(.55,T.sky[1]);g.addColorStop(1,T.sky[2]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(T.star){ctx.fillStyle='#ece6d4';
+    for(const s of stars){ctx.globalAlpha=(.35+.3*Math.sin(F*.02+s[0]))*T.star;ctx.fillRect(s[0],s[1],s[2]*1.6,s[2]*1.6)}
+    ctx.globalAlpha=1}
+  if(T.aurora)for(let k=0;k<3;k++){
+    const y0=70+k*46,ag=ctx.createLinearGradient(0,y0-50,0,y0+90);
+    ag.addColorStop(0,'rgba(120,255,190,0)');ag.addColorStop(.45,'rgba(120,255,190,'+(0.16+0.05*Math.sin(F*0.013+k*2))+')');ag.addColorStop(1,'rgba(90,160,255,0)');
+    ctx.fillStyle=ag;ctx.beginPath();ctx.moveTo(0,y0+90);
+    for(let x=0;x<=W;x+=25)ctx.lineTo(x,y0-50+Math.sin(x*0.007+F*0.006+k*1.7)*34+Math.sin(x*0.019-F*0.004+k)*12);
+    ctx.lineTo(W,y0+90);ctx.closePath();ctx.fill();
+  }
+  const b=T.body;
+  if(b){
+    const gr=b.r*(b.k==='sun'?4.2:3.2),mg=ctx.createRadialGradient(b.x,b.y,b.r*.5,b.x,b.y,gr);
+    mg.addColorStop(0,'rgba('+b.g+',.55)');mg.addColorStop(1,'rgba('+b.g+',0)');
+    ctx.fillStyle=mg;ctx.fillRect(b.x-gr,b.y-gr,gr*2,gr*2);
+    ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();
+    if(b.k==='moon'){ctx.fillStyle='rgba(120,130,160,.28)';
+      for(const [dx,dy,r] of [[-12,-8,7],[9,-14,4],[10,8,8],[-8,13,4],[-1,1,3]]){ctx.beginPath();ctx.arc(b.x+dx,b.y+dy,r,0,7);ctx.fill()}}
+  }
+  if(T.cloud){ctx.fillStyle='rgba(255,255,255,.82)';
+    for(const [cx,cy,cs,v] of [[120,95,1,.05],[520,150,.7,.035],[860,60,.85,.045]]){
+      const x=((cx+F*v)%(W+260))-130;
+      for(const [dx,dy,rx,ry] of [[0,0,46,16],[-30,6,30,12],[32,5,34,13],[6,-12,26,14]]){ctx.beginPath();ctx.ellipse(x+dx*cs,cy+dy*cs,rx*cs,ry*cs,0,0,7);ctx.fill()}
+    }}
+}
 const dune=(x,k)=>Math.sin(x*0.006+k)*26+Math.sin(x*0.017+k*2.3)*10;
 /* آب یکپارچه: قطره‌ها روی بوم کوچک جمع می‌شوند و با آستانه به یک تودهٔ نرم بدل می‌شوند */
 const WS=0.5,SR=5.5,wc=document.createElement('canvas');wc.width=W*WS;wc.height=H*WS;
@@ -560,7 +610,7 @@ const spr=document.createElement('canvas');spr.width=spr.height=SR*2;
 {const sx=spr.getContext('2d'),gr=sx.createRadialGradient(SR,SR,0,SR,SR,SR);
  gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=gr;sx.fillRect(0,0,SR*2,SR*2)}
 function drawWater(){
-  const D=S.drops;if(!D.length)return;
+  const D=S.drops;if(!D.length)return;const TW=theme().w,c0=TW[0],c1=TW[1];
   wx.globalCompositeOperation='source-over';wx.clearRect(0,0,wc.width,wc.height);
   wx.globalCompositeOperation='lighter';
   for(const d of D)wx.drawImage(spr,d.x*WS-SR,d.y*WS-SR);
@@ -568,10 +618,10 @@ function drawWater(){
   for(let i=3;i<p.length;i+=4){
     const a=p[i];if(!a)continue;
     if(a<92){p[i]=0;continue}
-    const rim=a<150;p[i-3]=rim?175:58;p[i-2]=rim?250:214;p[i-1]=rim?242:204;p[i]=Math.min(245,(a-90)*9);
+    const q=a<150?c1:c0;p[i-3]=q[0];p[i-2]=q[1];p[i-1]=q[2];p[i]=Math.min(245,(a-90)*9);
   }
   wx.putImageData(im,0,0);
-  ctx.save();ctx.shadowColor='rgba(69,227,211,.7)';ctx.shadowBlur=10*dpr*sc;
+  ctx.save();ctx.shadowColor=TW[2];ctx.shadowBlur=10*dpr*sc;
   ctx.drawImage(wc,0,0,W,H);ctx.restore();
 }
 function resize(){
@@ -593,24 +643,16 @@ function tree(x,y,p){
   }
 }
 function draw(){
-  const lv=S.lv,F=S.frame;
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0d1026';ctx.fillRect(0,0,cv.width,cv.height);
+  const lv=S.lv,F=S.frame,T=theme();
+  /* بیرون از قاب بازی: بالا هم‌رنگ آسمان و پایین هم‌رنگ زمین، تا در صفحهٔ بلند نوار سیاه نماند */
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=T.sky[0];ctx.fillRect(0,0,cv.width,cv.height);
+  if(oy>1){ctx.fillStyle=T.gnd[1];ctx.fillRect(0,(oy+H*sc-1)*dpr,cv.width,cv.height)}
   const shx=S.shake?(Math.random()-0.5)*S.shake:0,shy=S.shake?(Math.random()-0.5)*S.shake:0;
   ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*(ox+shx*sc),dpr*(oy+shy*sc));
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
-  const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#12163a');g.addColorStop(.55,'#2d2a63');g.addColorStop(1,'#7a4878');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#ece6d4';
-  for(const s of stars){ctx.globalAlpha=.35+.3*Math.sin(F*.02+s[0]);ctx.fillRect(s[0],s[1],s[2]*1.6,s[2]*1.6)}
-  ctx.globalAlpha=1;
-  const mg=ctx.createRadialGradient(610,70,10,610,70,90);
-  mg.addColorStop(0,'rgba(236,230,212,.28)');mg.addColorStop(1,'rgba(236,230,212,0)');
-  ctx.fillStyle=mg;ctx.fillRect(520,-20,180,180);
-  ctx.fillStyle='#ece6d4';ctx.beginPath();ctx.arc(610,70,26,0,7);ctx.fill();
-  ctx.fillStyle='#191c48';ctx.beginPath();ctx.arc(600,63,24,0,7);ctx.fill();
+  sky(T,F);
   // تپه‌های دور
-  for(const [base,k,col] of [[400,1.3,'#262459'],[470,4.1,'#211d4c']]){
+  for(const [base,k,col] of [[400,1.3,T.dunes[0]],[470,4.1,T.dunes[1]]]){
     ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);
     for(let x=0;x<=W;x+=20)ctx.lineTo(x,base+dune(x,k));
     ctx.lineTo(W,H);ctx.closePath();ctx.fill();
@@ -618,8 +660,8 @@ function draw(){
   // زمین
   for(const p of lv.polys){
     ctx.beginPath();p.forEach((v,k)=>k?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();
-    const tg=ctx.createLinearGradient(0,120,0,H);tg.addColorStop(0,'#43346a');tg.addColorStop(1,'#1c1533');
-    ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle='#8a74b8';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+    const tg=ctx.createLinearGradient(0,120,0,H);tg.addColorStop(0,T.gnd[0]);tg.addColorStop(1,T.gnd[1]);
+    ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle=T.gnd[2];ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
   }
   // ریگ داغ
   for(const h of lv.hot){
@@ -678,7 +720,7 @@ function draw(){
   for(const p of S.sparks){ctx.globalAlpha=1-p.t/26;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   // کرم‌های شب‌تاب
-  for(const f of flies){
+  if(T.fly)for(const f of flies){
     const x=f.x+Math.sin(F*0.008*f.s+f.a)*40,y=f.y+Math.cos(F*0.011*f.s+f.b)*24,al=0.35+0.35*Math.sin(F*0.05+f.a);
     ctx.globalAlpha=al*0.35;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
     ctx.globalAlpha=al;ctx.beginPath();ctx.arc(x,y,1.6,0,7);ctx.fill();
@@ -741,7 +783,16 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 /* برنامهٔ نصب‌شدنی: بازی را روی دستگاه ذخیره می‌کند تا بدون اینترنت هم باز شود */
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+  /* وقتی نسخهٔ تازه نصب شد، اگر بازیکن وسط مرحله نیست صفحه خودش تازه می‌شود */
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadSW||reloaded)return;
+    const go=()=>{if(reloaded)return;reloaded=true;location.reload()};
+    if(!$('veil').hidden||S.nodes.length<=S.lv.anchors.length)go();else needReload=go;
+  });
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+  }).catch(()=>{})});
 }
 
 /* مینی‌اپ بله: اگر بازی درون پیام‌رسان بله باز شده باشد، به آن خبر می‌دهیم که آماده‌ایم و صفحه را کامل باز می‌کنیم */
