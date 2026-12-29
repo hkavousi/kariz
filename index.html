@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://tapi.bale.ai/miniapp.js" onload="window.baleInit&&baleInit()"></script>
 <title>کاریز</title>
 <meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با گره‌های نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. پنج مرحله با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
 <meta name="theme-color" content="#0d1026">
@@ -709,6 +710,13 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
+
+/* مینی‌اپ بله: اگر بازی درون پیام‌رسان بله باز شده باشد، به آن خبر می‌دهیم که آماده‌ایم و صفحه را کامل باز می‌کنیم */
+function baleInit(){
+  try{const w=window.Bale&&window.Bale.WebApp;if(!w||baleInit.done)return;baleInit.done=true;
+    w.ready&&w.ready();w.expand&&w.expand();w.setHeaderColor&&w.setHeaderColor('#0d1026')}catch(e){}
+}
+baleInit();
 </script>
 </body>
 </html>
