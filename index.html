@@ -175,6 +175,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
 /* همهٔ بازی درون یک بلوک است تا نام‌هایش با اسکریپت‌های بیرونی (مثل اسکریپت بله) برخورد نکند */
 {
 const W=1000,H=600,G=0.05,DR=4.5,BT=3,NR=6,MINL=24,MAXL=118,SUB=3,DM=0.06;
+const WIND=0.0065,LIFE=700,RAINLIFE=420,SNOWDM=0.1; // باد پاییز، عمر آب در تابستان، عمر قطرهٔ باران، وزن برف
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
 
@@ -254,24 +255,24 @@ const re=(l,o)=>Object.assign({},l,o);
 const LEVELS=[
  // بهار
  HAND[0],
- mk({name:'جوی وارونه',E:330,ey:250,R:570,ry:380,joints:7,s3:3,s2:1,water:220,need:120,m:true,hint:'این بار چشمه سمت راست است.'}),
+ mk({name:'جوی وارونه',E:330,ey:250,R:570,ry:380,joints:7,s3:3,s2:1,water:220,need:120,m:true,hint:'این بار چشمه سمت راست است. در بهار باران هم می‌بارد؛ هر قطره‌اش که به حوض برسد حساب می‌شود.'}),
  HAND[1],
  mk({name:'سنگ معلق',E:200,ey:210,R:700,ry:400,rocks:[[450,318]],joints:13,s3:4,s2:2,hint:'دره ستون ندارد. از سنگی که میان هوا مانده کمک بگیر.'}),
  mk({name:'دو ستون',E:180,ey:200,R:800,ry:420,pillars:[[390,330,60],[600,405,60]],joints:13,s3:5,s2:2}),
  // تابستان
- HAND[2],
- mk({name:'دشت سوزان',E:170,ey:210,floor:430,R:770,mounds:[380,580],hotf:[[175,343],[417,543],[617,730]],joints:13,s3:5,s2:2,m:true}),
+ re(HAND[2],{hint:'تابستان است: آب روی ریگ داغ بخار می‌شود، و آبی که دیر برسد هم در راه بخار می‌شود. راه را کوتاه بساز.'}),
+ mk({name:'دشت سوزان',E:170,ey:210,floor:430,R:770,mounds:[380,580],hotf:[[175,343],[417,543],[617,730]],joints:9,s3:4,s2:2,m:true}),
  mk({name:'تپهٔ گداخته',E:200,ey:190,R:760,ry:420,pillars:[[480,400,150,1]],joints:16,s3:4,s2:2}),
  HAND[3],
- mk({name:'راه دراز',E:150,ey:180,floor:440,R:800,mounds:[470],hotf:[[155,433],[507,760]],joints:13,s3:4,s2:2,need:140}),
+ mk({name:'راه دراز',E:150,ey:180,floor:440,R:800,rocks:[[470,300]],hotf:[[155,760]],joints:17,s3:3,s2:1,need:140}),
  // پاییز
- HAND[4],
+ re(HAND[4],{hint:'پاییز است: باد گاه‌به‌گاه می‌وزد و قطره‌ها را هل می‌دهد. تپهٔ میانی هم داغ است؛ آب نباید به آن بخورد.'}),
  mk({name:'درهٔ باد',E:160,ey:170,R:820,ry:430,pillars:[[490,360,50]],rocks:[[320,268]],joints:16,s3:4,s2:2,m:true}),
  re(mirror(HAND[3]),{name:'پرتگاه',joints:10,s3:2,s2:1,hint:''}),
- mk({name:'دو تنور',E:150,ey:170,R:850,ry:440,pillars:[[360,290,120,1],[620,385,120,1]],joints:15,s3:4,s2:2}),
+ mk({name:'دو تنور',E:150,ey:170,R:850,ry:440,pillars:[[360,312,120,1],[620,402,120,1]],rocks:[[490,306]],joints:16,s3:3,s2:1}),
  mk({name:'پل بلند',E:170,ey:190,R:830,ry:420,rocks:[[390,280],[620,360]],pit:560,joints:12,s3:4,s2:2}),
  // زمستان
- re(mirror(HAND[1]),{name:'یخ‌بندان',joints:10,s3:3,s2:1,hint:''}),
+ re(mirror(HAND[1]),{name:'یخ‌بندان',joints:10,s3:3,s2:1,hint:'زمستان است: به جای آب، گلولهٔ برف می‌غلتد تا آدم‌برفی ساخته شود. برف سنگین‌تر است؛ راه را محکم بساز.'}),
  mk({name:'ستون تنها',E:140,ey:160,R:860,ry:450,pillars:[[500,350,40]],joints:16,s3:3,s2:1,m:true,need:140}),
  mk({name:'گذر سخت',E:150,ey:170,R:850,ry:455,pillars:[[400,300,40],[640,395,40]],joints:15,s3:3,s2:1,need:140}),
  re(mirror(HAND[4]),{name:'شب دراز',joints:14,s3:2,s2:1,hint:''}),
@@ -404,7 +405,7 @@ function load(i){
   S={i,lv,segs:buildSegs(lv.polys),
      nodes:lv.anchors.map(a=>({x:a[0],y:a[1],px:a[0],py:a[1],pin:true,born:-99})),
      beams:[],drops:[],puffs:[],sparks:[],petals:[],shake:0,joints:lv.joints,emitted:0,collected:0,
-     status:'build',frame:0,lastGain:0};
+     status:'build',frame:0,lastGain:0,wind:0,rain:false};
   S.terr=terrain(lv,THEMES[i]);
   $('icW').innerHTML=THEMES[i].fx==='snow'?'<circle class="f" cx="12" cy="12" r="8" style="color:#fff"/>':'<path class="f" d="M12 3c4 5 6 8.2 6 11a6 6 0 0 1-12 0c0-2.8 2-6 6-11z"/>';
   $('lvname').textContent='مرحلهٔ '+fa(i+1)+' · '+lv.name;
@@ -492,7 +493,7 @@ function step(){
 
   // قطره‌ها
   for(const d of D){
-    let vx=(d.x-d.px)*0.998,vy=(d.y-d.py)*0.998+G;
+    let vx=(d.x-d.px)*0.998+S.wind,vy=(d.y-d.py)*0.998+G;
     const sp=Math.hypot(vx,vy);if(sp>5){vx*=5/sp;vy*=5/sp}
     d.px=d.x;d.py=d.y;d.x+=vx;d.y+=vy;
   }
@@ -513,7 +514,7 @@ function step(){
       }
     }
   }
-  const R=DR+BT;
+  const R=DR+BT,si=theme().si,dm=si===3?SNOWDM:DM;
   for(const b of B){
     if(b.broken)continue;
     const a=N[b.a],c=N[b.b],ex=c.x-a.x,ey=c.y-a.y,l2=ex*ex+ey*ey||1;
@@ -524,9 +525,9 @@ function step(){
       const dx=d.x-(a.x+ex*t),dy=d.y-(a.y+ey*t),q=dx*dx+dy*dy;
       if(q<R*R&&q>1e-6){
         const r=Math.sqrt(q),k=(R-r)/r,px=dx*k,py=dy*k;
-        d.x+=px*(1-DM);d.y+=py*(1-DM);
-        if(!a.pin){a.x-=px*DM*(1-t);a.y-=py*DM*(1-t)}
-        if(!c.pin){c.x-=px*DM*t;c.y-=py*DM*t}
+        d.x+=px*(1-dm);d.y+=py*(1-dm);
+        if(!a.pin){a.x-=px*dm*(1-t);a.y-=py*dm*(1-t)}
+        if(!c.pin){c.x-=px*dm*t;c.y-=py*dm*t}
       }
     }
   }
@@ -538,6 +539,7 @@ function step(){
       gone=true;S.collected++;S.lastGain=S.frame;sfx.drop();
       if(S.sparks.length<90)S.sparks.push({x:d.x,y:d.y,vx:Math.random()*2-1,vy:-1.5-Math.random()*1.5,t:0,c:'#9af5ea'});
     }
+    if(!gone&&((si===1&&S.frame-d.b>LIFE)||(d.rain&&S.frame-d.b>RAINLIFE))){gone=true;if(S.puffs.length<60)S.puffs.push({x:d.x,y:d.y,t:0})}
     if(!gone)for(const h of S.lv.hot)if(d.x>h[0]-DR&&d.x<h[2]+DR&&d.y>h[1]-DR&&d.y<h[3]+DR){
       gone=true;sfx.hiss();if(S.puffs.length<60)S.puffs.push({x:d.x,y:d.y,t:0});break}
     if(gone){D[i]=D[D.length-1];D.pop()}
@@ -548,8 +550,15 @@ function tick(){
   const lv=S.lv;
   if(S.status==='flow'&&S.emitted<lv.water&&S.frame%2===0&&S.drops.length<560){
     const s=lv.source,y=s.y+(Math.random()*4-2);
-    S.drops.push({x:s.x,y,px:s.x-s.vx,py:y,c:0});S.emitted++;
+    S.drops.push({x:s.x,y,px:s.x-s.vx,py:y,c:0,b:S.frame});S.emitted++;
   }
+  /* چالش فصل‌ها. بهار: باران کمک می‌کند. پاییز: باد قطره‌ها را هل می‌دهد.
+     (تابستان: آبِ دیررسیده بخار می‌شود؛ زمستان: برف سنگین‌تر است. این دو در step هستند.) */
+  const si=theme().si,flowing=S.status==='flow';
+  S.rain=si===0&&flowing&&S.emitted<lv.water;
+  if(S.rain&&S.frame%7===0&&S.drops.length<540){const x=70+Math.random()*(W-140);S.drops.push({x,y:-6,px:x,py:-9,c:0,b:S.frame,rain:1})}
+  S.wind=0;
+  if(si===2&&flowing){const ph=S.frame%520;if(ph<210)S.wind=Math.sin(ph/210*Math.PI)*WIND*((S.frame/520|0)%2?1:-1)}
   for(let k=0;k<SUB;k++)step();
   for(const p of S.puffs)p.t++;
   S.puffs=S.puffs.filter(p=>p.t<30);
@@ -938,6 +947,10 @@ function draw(){
   ctx.globalAlpha=1;
   // کرم‌های شب‌تاب
   season(T,F);
+  if(S.rain){ctx.strokeStyle='rgba(200,235,255,.5)';ctx.lineWidth=1.3;
+    for(const m of amb){const x=m[0],y=(m[1]+F*9*m[2])%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+14);ctx.stroke()}}
+  if(S.wind){const a=Math.abs(S.wind)/WIND,dir=Math.sign(S.wind);ctx.strokeStyle='rgba(255,255,255,'+(0.55*a).toFixed(2)+')';ctx.lineWidth=2;ctx.lineCap='round';
+    for(const m of amb){if(m[3]>2.4)continue;const x=((m[0]+dir*F*9*m[2])%W+W)%W,y=m[1]*0.8+20;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+dir*30,y-6,x+dir*60,y);ctx.stroke()}}
   if(T.fly)for(const f of flies){
     const x=f.x+Math.sin(F*0.008*f.s+f.a)*40,y=f.y+Math.cos(F*0.011*f.s+f.b)*24,al=0.35+0.35*Math.sin(F*0.05+f.a);
     ctx.globalAlpha=al*0.35;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
