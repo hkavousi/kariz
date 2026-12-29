@@ -89,7 +89,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .maptop{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .maptop h2{margin:0;font-size:26px}
 .maptop .sub{color:var(--muted);font-size:13px}
-.maptop button{margin-inline-start:auto}
+.maptop .shb{margin-inline-start:auto}
+.shb{border-color:var(--water);color:var(--water)}
+.shr{width:100%;margin-top:10px;font:inherit;font-size:13px;background:#10132e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;direction:rtl;resize:none}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;background:var(--water);color:#06302d;font-weight:600;border-radius:999px;padding:4px 16px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .mapwrap{overflow-x:auto;overflow-y:hidden;border-radius:12px;border:1px solid var(--line);direction:ltr;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .map{position:relative}
 .map>svg{position:absolute;inset:0;width:100%;height:100%;fill:initial;stroke:none}
@@ -163,6 +166,7 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
     <button id="bReset" class="act" title="شروع دوبارهٔ همین مرحله"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg><span>از نو</span></button>
   </div>
   <div id="veil"><div class="card" id="card"></div></div>
+  <div id="toast" hidden></div>
 </main>
 <div id="rot">
   <div class="ic" aria-hidden="true">⟳</div>
@@ -592,6 +596,7 @@ function win(){
     fa(S.joints)+' نی برایت ماند. '+tip,
     last?[['مرحله‌ها',menu],['دوباره همین',()=>load(S.i)]]
         :[['مرحلهٔ بعد',()=>load(S.i+1)],['دوباره همین',()=>load(S.i)],['مرحله‌ها',menu]],st);
+  const r=el('div','set');r.appendChild(shareBtn('دوستت را به چالش بکش','مرحلهٔ '+fa(S.i+1)+' کاریز («'+lv.name+'») را با '+fa(st)+' ستاره بردم. تو هم می‌توانی؟'));$('card').appendChild(r);
 }
 function fail(){
   S.status='fail';sfx.fail();
@@ -612,6 +617,22 @@ function card(title,text,btns,stars){
   btns.forEach(([t,fn],k)=>{const b=el('button',k?'':'go',t);b.onclick=fn;bar.appendChild(b)});
   c.appendChild(bar);$('veil').hidden=false;
 }
+/* دعوت: درون بله پیوند بازو را می‌فرستیم، بیرون از آن نشانی وب بازی را */
+const BOT_LINK='https://ble.ir/karizbazi_bot?startapp&mode=fullscreen';
+const inBale=()=>/tgWebApp/.test(location.hash)||!!(window.Bale&&window.Bale.WebApp&&window.Bale.WebApp.initData);
+function toast(t){const h=$('toast');h.textContent=t;h.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{h.hidden=true},2600)}
+function share(text){
+  const url=inBale()?BOT_LINK:location.origin+location.pathname,full=text+'\n'+url;
+  const manual=()=>{ // اگر نه اشتراک‌گذاری بود نه کپی، متن را نشان می‌دهیم تا خود بازیکن بردارد
+    const c=$('card'),old=c.querySelector('.shr');if(old)old.remove();
+    const ta=el('textarea','shr');ta.readOnly=true;ta.value=full;ta.rows=3;c.appendChild(ta);ta.focus();ta.select();
+    toast('متن را کپی کن و برای دوستت بفرست');
+  };
+  if(navigator.share){navigator.share({title:'کاریز',text,url}).catch(e=>{if(e&&e.name!=='AbortError')manual()});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).then(()=>toast('کپی شد؛ در گفتگو بچسبان و بفرست'),manual);
+  else manual();
+}
+function shareBtn(label,text){const b=el('button','shb',label);b.onclick=()=>share(text);return b}
 function sndBtn(){const b=el('button','tog');b.dataset.snd='1';b.onclick=()=>setSound(!soundOn);return b}
 function setRow(c){const r=el('div','set');r.appendChild(sndBtn());c.appendChild(r);setSound(soundOn)}
 /* مکث: بازی می‌ایستد؛ تنظیمات و رفتن به مرحله‌ها اینجاست، جدا از دکمه‌های بازی */
@@ -634,7 +655,7 @@ function menu(){
   paused=true;
   const c=$('card');c.innerHTML='';c.className='card map';
   const top=el('div','maptop');top.appendChild(el('h2','','کاریز'));
-  top.appendChild(el('span','sub','از بهار تا زمستان، از سپیده‌دم تا نیمه‌شب'));top.appendChild(sndBtn());c.appendChild(top);
+  top.appendChild(el('span','sub','از بهار تا زمستان، از سپیده‌دم تا نیمه‌شب'));top.appendChild(shareBtn('دعوت دوستان','کاریز، بازی پازل فیزیکی: با نی راه بساز و آب را به نهال برسان. بیست مرحله در چهار فصل.'));top.appendChild(sndBtn());c.appendChild(top);
   const wrap=el('div','mapwrap'),map=el('div','map');wrap.appendChild(map);c.appendChild(wrap);
   $('veil').hidden=false;setSound(soundOn);
   const h=Math.max(180,Math.min(330,$('veil').clientHeight-104)),u=h/300,PW=520,TW=PW*4,N=LEVELS.length;
