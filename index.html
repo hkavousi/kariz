@@ -61,10 +61,11 @@ button.act{display:flex;flex-direction:column;align-items:center;justify-content
 button.act.big{width:72px;height:66px;font-size:13px;font-weight:600;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 button.act.big svg{width:28px;height:28px}
 button.act.big.tog[aria-pressed="true"]{background:var(--reed);color:#3a2c08;border-color:var(--reed)}
-@media (min-aspect-ratio:5/3){
-  main{flex-direction:row}
-  #dock{order:-1;flex-direction:column;padding:8px;border-top:0;border-inline-end:1px solid var(--line)}
-}
+body.wide main{flex-direction:row}
+body.wide #dock{order:-1;flex-direction:column;padding:8px;border-top:0;border-inline-end:1px solid var(--line)}
+html.rot,html.rot body{overflow:hidden}
+html.rot body{position:fixed;top:0;transform-origin:0 0;transform:rotate(90deg)}
+html.rot .mapwrap{touch-action:none}
 .set{display:flex;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #hint{position:absolute;inset-inline:16px;bottom:14px;width:fit-content;max-width:calc(100% - 32px);margin-inline:auto;text-align:center;color:var(--ink);pointer-events:none;background:rgba(8,10,28,.62);border-radius:14px;padding:2px 14px}
@@ -117,7 +118,6 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
 #rot{display:none;position:fixed;inset:0;z-index:5;background:rgba(8,10,28,.95);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #rot .ic{font-size:64px;line-height:1;color:var(--water)}
 #rot h2{font:400 26px/1.3 var(--display);margin:0;color:var(--reed)}
-@media (orientation:portrait) and (max-width:700px){#rot:not(.off){display:flex}}
 @media (max-width:860px),(max-height:520px){
   body{font-size:13px}
   header{padding:5px 10px;gap:5px 8px}
@@ -645,6 +645,7 @@ function pause(){
 }
 function resume(){paused=false;$('veil').hidden=true}
 const TIPS=['روی صفحه بزن تا نی بگذاری؛ روی نیِ خودت بزن تا برش داری.',
+  'برای دقت بیشتر انگشتت را نگه دار و بکش: نشانه بالای انگشتت می‌آید و هر جا رها کنی نی همان‌جا می‌نشیند.',
   'هر نی به دو تای نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
   'نیِ سرخ‌شده نزدیک شکستن است. هرچه نیِ بیشتری بماند ستارهٔ بیشتری می‌گیری.'];
 const MAPSKY=[['#8fd0f0','#e4f6d8'],['#58b0e8','#f6e0a8'],['#f0a868','#f8dcb0'],['#9fb8d8','#eef4fa']];
@@ -657,6 +658,12 @@ function menu(){
   const top=el('div','maptop');top.appendChild(el('h2','','کاریز'));
   top.appendChild(el('span','sub','از بهار تا زمستان، از سپیده‌دم تا نیمه‌شب'));top.appendChild(shareBtn('دعوت دوستان','کاریز، بازی پازل فیزیکی: با نی راه بساز و آب را به نهال برسان. بیست مرحله در چهار فصل.'));top.appendChild(sndBtn());c.appendChild(top);
   const wrap=el('div','mapwrap'),map=el('div','map');wrap.appendChild(map);c.appendChild(wrap);
+  // در حالت چرخیده، کشیدن نقشه را خودمان انجام می‌دهیم تا جهت انگشت با جهت نقشه یکی باشد
+  let dg=null;
+  wrap.addEventListener('pointerdown',e=>{if(rot)dg={y:e.clientY,y0:e.clientY,moved:false}});
+  wrap.addEventListener('pointermove',e=>{if(!dg)return;wrap.scrollLeft-=e.clientY-dg.y;dg.y=e.clientY;if(Math.abs(e.clientY-dg.y0)>8)dg.moved=true});
+  wrap.addEventListener('pointerleave',()=>{dg=null});
+  wrap.addEventListener('pointerup',()=>{if(dg){const m=dg.moved;dg=null;if(m){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};wrap.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>wrap.removeEventListener('click',stop,true),60)}}});
   $('veil').hidden=false;setSound(soundOn);
   const h=Math.max(180,Math.min(330,$('veil').clientHeight-104)),u=h/300,PW=520,TW=PW*4,N=LEVELS.length;
   map.style.width=TW*u+'px';map.style.height=h+'px';
@@ -849,7 +856,17 @@ function drawWater(){
   ctx.save();ctx.shadowColor=TW[2];ctx.shadowBlur=10*dpr*sc;
   ctx.drawImage(wc,0,0,W,H);ctx.restore();
 }
+/* گوشیِ عمودی: کل بازی را یک‌چهارم دور می‌چرخانیم تا صفحهٔ پهنِ بازی تمام نمایشگر را بگیرد */
+let rot=false;
+function layout(){
+  const vw=innerWidth,vh=innerHeight,b=document.body;
+  rot=vh>vw&&(matchMedia('(pointer:coarse)').matches||/[?&]rot=1/.test(location.search));
+  document.documentElement.classList.toggle('rot',rot);
+  b.style.width=rot?vh+'px':'';b.style.height=rot?vw+'px':'';b.style.left=rot?vw+'px':'';
+  const w=rot?vh:vw,h=rot?vw:vh;b.classList.toggle('wide',w/h>=5/3);
+}
 function resize(){
+  layout();
   dpr=Math.min(2,window.devicePixelRatio||1);
   const w=cv.clientWidth,h=cv.clientHeight;
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
@@ -980,6 +997,7 @@ function draw(){
   ctx.fillStyle=T.si===3?'#ffffff':T.si===2?'#e8892e':T.si===1?'#7fd66a':'#ffb3d1';
   for(const p of S.petals){ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*1.6,p.r,p.ph+F*0.03,0,7);ctx.fill()}
   ctx.globalAlpha=1;
+  if(mouse&&tch&&tch.up){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mouse.x,mouse.y,NR+7,0,7);ctx.stroke()}
   // پیش‌نمایش گره
   if(mouse&&hov<0){
     const pl=placement(mouse.x,mouse.y);
@@ -994,18 +1012,30 @@ function draw(){
 }
 
 /* ---------- ورودی ---------- */
-function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/sc,y:(e.clientY-r.top-oy)/sc}}
+function toWorld(e){const r=cv.getBoundingClientRect();
+  return rot?{x:(e.clientY-r.top-ox)/sc,y:(r.right-e.clientX-oy)/sc}:{x:(e.clientX-r.left-ox)/sc,y:(e.clientY-r.top-oy)/sc}}
+/* لمس: اگر انگشت را نگه داری یا بکشی، نشانه کمی بالاتر از انگشت می‌رود تا زیر انگشت پنهان نماند */
+const LIFT=46;let tch=null;
+function tpos(e){const m=toWorld(e);if(tch&&tch.up)m.y-=LIFT/sc;return m}
+function lift(){if(tch&&!tch.up){tch.up=true;mouse=tpos(tch.e)}}
 addEventListener('pointerdown',audioInit,true);
 addEventListener('keydown',audioInit,true);
-cv.addEventListener('pointermove',e=>{mouse=toWorld(e)});
-cv.addEventListener('pointerdown',e=>{mouse=toWorld(e);hitR=e.pointerType==='mouse'?13:Math.min(22,Math.max(13,20/sc))});
-$('bRot').onclick=()=>{$('rot').classList.add('off');resize()};
+cv.addEventListener('pointermove',e=>{
+  if(tch&&e.pointerId===tch.id){tch.e=e;if(Math.hypot(e.clientX-tch.x,e.clientY-tch.y)>10)lift()}
+  mouse=tpos(e)});
+cv.addEventListener('pointerdown',e=>{
+  hitR=e.pointerType==='mouse'?13:Math.min(26,Math.max(13,22/sc));
+  if(e.pointerType!=='mouse'){clearTimeout(tch&&tch.t);tch={id:e.pointerId,x:e.clientX,y:e.clientY,e,up:false,t:setTimeout(lift,200)};
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+  mouse=tpos(e)});
+function endTouch(){if(tch){clearTimeout(tch.t);tch=null}}
 cv.addEventListener('pointerup',e=>{
-  const m=toWorld(e),k=canEdit()?nodeAt(m.x,m.y):-1;
+  const m=tpos(e),k=canEdit()?nodeAt(m.x,m.y):-1;
   if(k>=0)removeNode(k);else place(m.x,m.y);
-  if(e.pointerType!=='mouse')mouse=null;
+  endTouch();if(e.pointerType!=='mouse')mouse=null;
 });
-cv.addEventListener('pointerleave',()=>{mouse=null});
+cv.addEventListener('pointercancel',()=>{endTouch();mouse=null});
+cv.addEventListener('pointerleave',()=>{if(!tch)mouse=null});
 $('bFlow').onclick=openWater;$('bUndo').onclick=undo;$('bReset').onclick=()=>load(S.i);
 $('bFast').onclick=()=>setFast(!fast);$('bPause').onclick=pause;
 addEventListener('keydown',e=>{
