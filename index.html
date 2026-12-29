@@ -29,10 +29,10 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--night);color:var(--ink);font:15px/1.6 var(--body);display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 16px;background:var(--panel)}
+header{display:flex;align-items:center;gap:8px 14px;padding:6px 16px;background:var(--panel)}
 h1{font:400 26px/1 var(--display);margin:0;color:var(--water);letter-spacing:.5px}
 #lvname{font:400 18px/1 var(--display);color:var(--reed)}
-.chips{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
+.chips{display:flex;gap:8px;margin-inline-start:auto}
 .chip{border:1px solid var(--line);border-radius:999px;padding:1px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip b{color:var(--water);font-weight:600}
 .chip.reed b{color:var(--reed)}
@@ -47,7 +47,24 @@ button.go:hover{background:#7cf0e4}
 button[aria-pressed="true"].tog{border-color:var(--reed);color:var(--reed)}
 #prog{height:4px;background:var(--line)}
 #prog i{display:block;height:100%;width:0;background:var(--water);transition:width .3s}
-main{position:relative;flex:1;min-height:0}
+[hidden]{display:none!important}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg .f{fill:currentColor;stroke:none}
+button.ico{display:flex;align-items:center;justify-content:center;width:38px;height:34px;padding:0;flex:none}
+main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-width:0;min-height:0}
+/* سکوی دکمه‌های بازی: کنار صفحه در حالت افقی، پایین صفحه در حالت عمودی؛ هیچ‌وقت روی خود بازی نمی‌افتد */
+#dock{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+button.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:64px;height:54px;padding:0;border-radius:14px;font-size:12px;line-height:1.3}
+button.act.big{width:120px;height:58px;font:400 17px/1.2 var(--display);flex-direction:row;gap:8px;border-radius:16px}
+button.act.big svg{width:24px;height:24px}
+button.act.big.tog[aria-pressed="true"]{background:var(--reed);color:#3a2c08;border-color:var(--reed)}
+@media (min-aspect-ratio:5/3){
+  main{flex-direction:row}
+  #dock{order:-1;flex-direction:column;padding:8px;border-top:0;border-inline-end:1px solid var(--line)}
+  button.act.big{width:72px;height:72px;flex-direction:column;gap:2px;font-size:15px}
+}
+.set{display:flex;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #hint{position:absolute;inset-inline:16px;bottom:18px;text-align:center;color:var(--muted);pointer-events:none;text-shadow:0 1px 4px #000}
 #veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,10,28,.74);padding:16px;overflow:auto}
@@ -72,7 +89,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #veil{align-items:flex-start}
 .card{margin:auto}
-button .s{display:none}
 #rot{display:none;position:fixed;inset:0;z-index:5;background:rgba(8,10,28,.95);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #rot .ic{font-size:64px;line-height:1;color:var(--water)}
 #rot h2{font:400 26px/1.3 var(--display);margin:0;color:var(--reed)}
@@ -84,18 +100,19 @@ button .s{display:none}
   #lvname{font-size:15px}
   .chip{padding:0 8px}
   button{padding:5px 9px}
-  button .l{display:none}
-  button .s{display:inline}
+  button.act{width:54px;height:46px}
+  #dock{gap:10px;padding:6px}
   #hint{bottom:6px;font-size:12px}
   .card{padding:14px 16px}
   .card h2{font-size:24px}
   .card p{margin-bottom:10px}
   .card ul{display:none}
   .stars{font-size:30px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+  .grid button{font-size:12px}
+  .set{margin-top:10px;padding-top:8px}
   .grid button{padding:6px}
 }
-@media (max-height:420px){#lvname{display:none}}
 </style>
 </head>
 <body>
@@ -107,19 +124,20 @@ button .s{display:none}
     <span class="chip">آبِ رسیده <b id="cW">۰</b></span>
     <span class="chip opt">آبِ چشمه <b id="cS">۰</b></span>
   </div>
-  <div class="bar">
-    <button id="bFlow" class="go"><span class="l">باز کردن آب</span><span class="s">آب</span></button>
-    <button id="bUndo"><span class="l">برداشتن آخرین گره</span><span class="s">برگرد</span></button>
-    <button id="bReset">از نو</button>
-    <button id="bFast" class="tog" aria-pressed="false">تند</button>
-    <button id="bMenu">مرحله‌ها</button>
-    <button id="bSound" class="tog" aria-pressed="true">صدا</button>
-  </div>
+  <button id="bPause" class="ico" aria-label="مکث و تنظیمات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 <div id="prog" role="progressbar" aria-label="آب رسیده به حوض"><i id="progI"></i></div>
 <main>
-  <canvas id="cv"></canvas>
-  <div id="hint"></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint"></div>
+  </div>
+  <div id="dock">
+    <button id="bUndo" class="act" title="برداشتن آخرین گره"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>برگرد</span></button>
+    <button id="bFlow" class="act big go" title="چشمه را باز کن"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 3c4 5 6 8.2 6 11a6 6 0 0 1-12 0c0-2.8 2-6 6-11z"/></svg><span>جاری کن</span></button>
+    <button id="bFast" class="act big tog" aria-pressed="false" title="تند کردن جریان" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 6l8 6-8 6zM13 6l8 6-8 6z"/></svg><span>تند</span></button>
+    <button id="bReset" class="act" title="شروع دوبارهٔ همین مرحله"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg><span>از نو</span></button>
+  </div>
   <div id="veil"><div class="card" id="card"></div></div>
 </main>
 <div id="rot">
@@ -130,6 +148,8 @@ button .s{display:none}
 </div>
 <script>
 "use strict";
+/* همهٔ بازی درون یک بلوک است تا نام‌هایش با اسکریپت‌های بیرونی (مثل اسکریپت بله) برخورد نکند */
+{
 const W=1000,H=600,G=0.05,DR=4.5,BT=3,NR=6,MINL=24,MAXL=118,SUB=3,DM=0.06;
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
@@ -141,7 +161,7 @@ const LEVELS=[
   polys:[[[0,235],[300,262],[300,600],[0,600]],
          [[520,392],[600,400],[600,455],[720,455],[720,370],[1000,370],[1000,600],[520,600]]],
   anchors:[[300,268],[300,330],[520,398],[520,455]],hot:[],ghost:[[373,311],[447,355]],
-  hint:'روی حلقه‌های چشمک‌زن بزن تا گره بگذاری. هر گره به دو گرهٔ نزدیکش وصل می‌شود. بعد «باز کردن آب» را بزن.'},
+  hint:'روی حلقه‌های چشمک‌زن بزن تا گره بگذاری. هر گره به دو گرهٔ نزدیکش وصل می‌شود. بعد «جاری کن» را بزن.'},
  {name:'درهٔ پهن',joints:13,water:280,need:130,s3:5,s2:2,
   source:{x:30,y:188,vx:0.6},basin:[842,350,948,398],tree:[976,300],
   polys:[[[0,200],[220,222],[220,600],[0,600]],
@@ -252,7 +272,7 @@ const sfx={
 };
 function setSound(on){
   soundOn=on;try{localStorage.setItem('kariz.sound',on?'1':'0')}catch(e){}
-  $('bSound').setAttribute('aria-pressed',on);
+  document.querySelectorAll('[data-snd]').forEach(b=>{b.setAttribute('aria-pressed',on);b.textContent=on?'صدا: روشن':'صدا: خاموش'});
   if(A.c)A.master.gain.setTargetAtTime(on?0.85:0,A.c.currentTime,0.05);
 }
 function setFast(on){fast=on;$('bFast').setAttribute('aria-pressed',on)}
@@ -303,14 +323,14 @@ function load(i){
      status:'build',frame:0,lastGain:0};
   $('lvname').textContent='مرحلهٔ '+fa(i+1)+' · '+lv.name;
   $('hint').textContent=lv.hint;
-  $('veil').hidden=true;hud();
+  $('veil').hidden=true;paused=false;hud();
 }
 function hud(){
   $('cJ').textContent=fa(S.joints);
   $('cW').textContent=fa(S.collected)+' از '+fa(S.lv.need);
   $('cS').textContent=fa(S.lv.water-S.emitted);
   $('progI').style.width=Math.min(100,S.collected/S.lv.need*100)+'%';
-  $('bFlow').disabled=S.status!=='build';
+  $('bFlow').hidden=S.status!=='build';$('bFast').hidden=S.status==='build';$('bFast').disabled=S.status!=='flow';
   $('bUndo').disabled=S.nodes.length<=S.lv.anchors.length||S.status==='win';
 }
 const canEdit=()=>S.status==='build'||S.status==='flow';
@@ -497,7 +517,18 @@ function card(title,text,btns,stars){
   btns.forEach(([t,fn],k)=>{const b=el('button',k?'':'go',t);b.onclick=fn;bar.appendChild(b)});
   c.appendChild(bar);$('veil').hidden=false;
 }
+function sndBtn(){const b=el('button','tog');b.dataset.snd='1';b.onclick=()=>setSound(!soundOn);return b}
+function setRow(c){const r=el('div','set');r.appendChild(sndBtn());c.appendChild(r);setSound(soundOn)}
+/* مکث: بازی می‌ایستد؛ تنظیمات و رفتن به مرحله‌ها اینجاست، جدا از دکمه‌های بازی */
+function pause(){
+  if(!$('veil').hidden)return;
+  paused=true;
+  card('مکث',$('lvname').textContent,[['ادامه',resume],['مرحله‌ها',menu]]);
+  setRow($('card'));
+}
+function resume(){paused=false;$('veil').hidden=true}
 function menu(){
+  paused=true;
   const c=$('card');c.innerHTML='';
   c.appendChild(el('h2','','کاریز'));
   c.appendChild(el('p','','آب چشمه را به نهال برسان.'));
@@ -514,7 +545,7 @@ function menu(){
   ['روی صفحه بزن تا گره بگذاری؛ روی گرهٔ خودت بزن تا برش داری.',
    'هر گره به دو گرهٔ نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
    'نیِ سرخ‌شده نزدیک شکستن است. هرچه گرهٔ بیشتری بماند ستارهٔ بیشتری می‌گیری.'].forEach(t=>ul.appendChild(el('li','',t)));
-  c.appendChild(ul);$('veil').hidden=false;
+  c.appendChild(ul);setRow(c);$('veil').hidden=false;
 }
 
 /* ---------- نقاشی ---------- */
@@ -682,18 +713,20 @@ cv.addEventListener('pointerup',e=>{
 });
 cv.addEventListener('pointerleave',()=>{mouse=null});
 $('bFlow').onclick=openWater;$('bUndo').onclick=undo;$('bReset').onclick=()=>load(S.i);
-$('bSound').onclick=()=>setSound(!soundOn);$('bFast').onclick=()=>setFast(!fast);$('bMenu').onclick=menu;
+$('bFast').onclick=()=>setFast(!fast);$('bPause').onclick=pause;
 addEventListener('keydown',e=>{
+  if(e.code==='Escape'||e.code==='KeyP'){if($('veil').hidden)pause();else if($('card').querySelector('h2').textContent==='مکث')resume();return}
   if(!$('veil').hidden||e.target.tagName==='BUTTON')return;
   if(e.code==='Space'){e.preventDefault();openWater()}
   else if(e.code==='KeyZ')undo();else if(e.code==='KeyR')load(S.i);
   else if(e.code==='KeyM')setSound(!soundOn);else if(e.code==='KeyF')setFast(!fast);
 });
-addEventListener('resize',resize);
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(cv);
 /* گام ثابت ۶۰ بار در ثانیه، تا روی هر نمایشگری سرعت بازی یکسان و نرم باشد */
-let last=0,acc=0;
+let last=0,acc=0,paused=false;
 function loop(t){
   acc+=Math.min(100,t-(last||t));last=t;
+  if(paused)acc=0;
   let n=0;while(acc>=16.667&&n<4){tick();if(fast&&S.status==='flow')tick();acc-=16.667;n++}
   if(n===4)acc=0;
   draw();requestAnimationFrame(loop);
@@ -716,7 +749,8 @@ function baleInit(){
   try{const w=window.Bale&&window.Bale.WebApp;if(!w||baleInit.done)return;baleInit.done=true;
     w.ready&&w.ready();w.expand&&w.expand();w.setHeaderColor&&w.setHeaderColor('#0d1026')}catch(e){}
 }
-baleInit();
+window.baleInit=baleInit;baleInit();
+}
 </script>
 </body>
 </html>
