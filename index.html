@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script async src="https://tapi.bale.ai/miniapp.js" onload="window.baleInit&&baleInit()"></script>
 <title>کاریز</title>
-<meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با پایه و نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. پنج مرحله با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
+<meta name="claude:search" content="کاریز یک بازی پازل فیزیکی است. بازیکن با پایه و نی آب‌راهه می‌سازد تا آب چشمه از روی دره و ریگ داغ بگذرد و به نهال برسد. بیست مرحله در چهار فصل و ساعت‌های مختلف شبانه‌روز با امتیاز ستاره‌ای، منوی مرحله، صدا و موسیقی آرام دارد. ظاهر بازی شب کویر با آب فیروزه‌ای درخشان و کرم شب‌تاب است. Kariz is an original bridge-building and liquid physics puzzle game.">
 <meta name="theme-color" content="#0d1026">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -80,7 +80,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .stars{font-size:40px;line-height:1;letter-spacing:6px;margin:4px 0 10px;color:#4a4f86}
 .stars span{display:inline-block}
 .stars .on{color:#ffd15c;text-shadow:0 0 14px rgba(255,209,92,.6);animation:pop .45s backwards}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid .t{font-size:11px;color:var(--muted);line-height:1.2}
+.card h3{font:400 19px/1 var(--display);color:var(--reed);margin:14px 0 6px;text-align:start}
+.card.wide{width:min(640px,100%)}
 .grid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px}
 .grid .n{font:400 24px/1 var(--display);color:var(--reed)}
 .grid .s{letter-spacing:2px;color:#4a4f86}
@@ -109,7 +112,8 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-selec
   .card p{margin-bottom:10px}
   .card ul{display:none}
   .stars{font-size:30px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+  .grid{gap:5px}
+  .card h3{margin:8px 0 4px;font-size:16px}
   .grid button{font-size:12px}
   .set{margin-top:10px;padding-top:8px}
   .grid button{padding:6px}
@@ -155,8 +159,41 @@ const W=1000,H=600,G=0.05,DR=4.5,BT=3,NR=6,MINL=24,MAXL=118,SUB=3,DM=0.06;
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const $=id=>document.getElementById(id);
 
-/* مرحله‌ها: polys زمین، anchors میخ‌های ثابت، basin حوض، hot ریگ داغ، s3/s2 گرهٔ مانده برای سه و دو ستاره */
-const LEVELS=[
+/* مرحله‌ها: polys زمین، anchors میخ‌های ثابت، basin حوض، hot ریگ داغ، s3/s2 پایهٔ مانده برای سه و دو ستاره.
+   پنج مرحلهٔ دست‌ساز (HAND) و بقیه با سازندهٔ mk از چند عدد ساخته می‌شوند. */
+const mirror=l=>{const mx=x=>W-x;return Object.assign({},l,{
+  source:{x:mx(l.source.x),y:l.source.y,vx:-l.source.vx},
+  basin:[mx(l.basin[2]),l.basin[1],mx(l.basin[0]),l.basin[3]],tree:[mx(l.tree[0]),l.tree[1]],
+  polys:l.polys.map(p=>p.map(v=>[mx(v[0]),v[1]])),anchors:l.anchors.map(a=>[mx(a[0]),a[1]]),
+  hot:l.hot.map(h=>[mx(h[2]),h[1],mx(h[0]),h[3]]),ghost:l.ghost&&l.ghost.map(g=>[mx(g[0]),g[1]])})};
+/* E,ey لبهٔ صخرهٔ چشمه؛ R,ry لبهٔ سمت حوض؛ pillars ستون‌ها [x,y,پهنا,داغ]؛ rocks سنگ معلق [x,y]؛
+   pit کف داغ دره؛ floor دره‌ای که کف دارد، با mounds برآمدگی و hotf تکه‌های داغ؛ m قرینه */
+function mk(o){
+  const E=o.E,ey=o.ey,R=o.R,bw=o.bw||112,bd=52,y0=ey-E*0.09,P=[],A=[[E,ey+6],[E,ey+68]],hot=[];
+  let by,bx,ty;
+  if(o.floor){
+    const f=o.floor;by=f;bx=R;ty=f-(o.rise||70);
+    const pl=[[0,y0],[E,ey],[E,f]];
+    for(const m of o.mounds||[]){pl.push([m-35,f],[m-15,f-25],[m+15,f-25],[m+35,f]);A.push([m,f-25])}
+    pl.push([R-34,f],[R-16,f-24],[R,f-24],[R,f+bd],[R+bw,f+bd],[R+bw,ty],[W,ty],[W,H],[0,H]);P.push(pl);A.push([R-8,f-24]);
+    for(const h of o.hotf||[])hot.push([h[0],f-12,h[1],f]);
+  }else{
+    const ry=o.ry;by=ry+8;bx=R+(o.lip==null?60:o.lip);ty=ry-(o.rise||30);
+    P.push([[0,y0],[E,ey],[E,H],[0,H]]);
+    for(const [x,y,w,h] of o.pillars||[]){
+      P.push([[x-w/2,y],[x+w/2,y],[x+w/2+10,H],[x-w/2-10,H]]);
+      if(h)hot.push([x-w/2+2,y-12,x+w/2-2,y]);else if(w<70)A.push([x,y]);else A.push([x-w/2+14,y],[x+w/2-14,y]);
+    }
+    if(o.pit){P.push([[E,o.pit],[R,o.pit],[R,H],[E,H]]);hot.push([E+5,o.pit-12,R-5,o.pit])}
+    P.push([[R,ry],[bx,by],[bx,by+bd],[bx+bw,by+bd],[bx+bw,ty],[W,ty],[W,H],[R,H]]);
+    A.push([R,ry+5],[R,ry+65]);
+  }
+  for(const [x,y] of o.rocks||[]){P.push([[x-28,y],[x+28,y],[x+15,y+32],[x-15,y+32]]);A.push([x,y])}
+  const lv={name:o.name,joints:o.joints,water:o.water||300,need:o.need||130,s3:o.s3,s2:o.s2,hint:o.hint||'',
+    source:{x:30,y:y0-9,vx:0.6},basin:[bx+2,by+10,bx+bw-2,by+bd],tree:[(bx+bw+W)/2,ty],polys:P,anchors:A,hot};
+  return o.m?mirror(lv):lv;
+}
+const HAND=[
  {name:'نخستین جوی',joints:6,water:220,need:120,s3:3,s2:1,
   source:{x:40,y:224,vx:0.6},basin:[602,410,718,455],tree:[770,370],
   polys:[[[0,235],[300,262],[300,600],[0,600]],
@@ -193,6 +230,33 @@ const LEVELS=[
   anchors:[[160,192],[160,255],[840,437],[840,500]],
   hot:[[402,318,598,330]],
   hint:'تپهٔ میانی داغ است: آب نباید به آن بخورد، ولی پایه‌ها می‌توانند رویش بایستند.'}
+];
+const re=(l,o)=>Object.assign({},l,o);
+const LEVELS=[
+ // بهار
+ HAND[0],
+ mk({name:'جوی وارونه',E:330,ey:250,R:570,ry:380,joints:7,s3:3,s2:1,water:220,need:120,m:true,hint:'این بار چشمه سمت راست است.'}),
+ HAND[1],
+ mk({name:'سنگ معلق',E:200,ey:210,R:700,ry:400,rocks:[[450,318]],joints:13,s3:4,s2:2,hint:'دره ستون ندارد. از سنگی که میان هوا مانده کمک بگیر.'}),
+ mk({name:'دو ستون',E:180,ey:200,R:800,ry:420,pillars:[[390,330,60],[600,405,60]],joints:13,s3:5,s2:2}),
+ // تابستان
+ HAND[2],
+ mk({name:'دشت سوزان',E:170,ey:210,floor:430,R:770,mounds:[380,580],hotf:[[175,343],[417,543],[617,730]],joints:13,s3:5,s2:2,m:true}),
+ mk({name:'تپهٔ گداخته',E:200,ey:190,R:760,ry:420,pillars:[[480,400,150,1]],joints:16,s3:4,s2:2}),
+ HAND[3],
+ mk({name:'راه دراز',E:150,ey:180,floor:440,R:800,mounds:[470],hotf:[[155,433],[507,760]],joints:13,s3:4,s2:2,need:140}),
+ // پاییز
+ HAND[4],
+ mk({name:'درهٔ باد',E:160,ey:170,R:820,ry:430,pillars:[[490,360,50]],rocks:[[320,268]],joints:16,s3:4,s2:2,m:true}),
+ re(mirror(HAND[3]),{name:'پرتگاه',joints:10,s3:2,s2:1,hint:''}),
+ mk({name:'دو تنور',E:150,ey:170,R:850,ry:440,pillars:[[360,290,120,1],[620,385,120,1]],joints:15,s3:4,s2:2}),
+ mk({name:'پل بلند',E:170,ey:190,R:830,ry:420,rocks:[[390,280],[620,360]],pit:560,joints:12,s3:4,s2:2}),
+ // زمستان
+ re(mirror(HAND[1]),{name:'یخ‌بندان',joints:10,s3:3,s2:1,hint:''}),
+ mk({name:'ستون تنها',E:140,ey:160,R:860,ry:450,pillars:[[500,350,40]],joints:16,s3:3,s2:1,m:true,need:140}),
+ mk({name:'گذر سخت',E:150,ey:170,R:850,ry:455,pillars:[[400,300,40],[640,395,40]],joints:15,s3:3,s2:1,need:140}),
+ re(mirror(HAND[4]),{name:'شب دراز',joints:14,s3:2,s2:1,hint:''}),
+ mk({name:'آخرین باغ',E:130,ey:185,R:840,ry:430,bw:130,pillars:[[370,276,40]],rocks:[[620,362]],pit:575,joints:15,s3:3,s2:1,water:340,need:150})
 ];
 
 let unlocked=1,soundOn=true,fast=false,best=LEVELS.map(()=>0);
@@ -506,7 +570,7 @@ function fail(){
 }
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function card(title,text,btns,stars){
-  const c=$('card');c.innerHTML='';
+  const c=$('card');c.innerHTML='';c.classList.remove('wide');
   c.appendChild(el('h2','',title));
   if(stars){
     const s=el('div','stars');s.setAttribute('aria-label',fa(stars)+' ستاره از ۳');
@@ -524,25 +588,25 @@ function setRow(c){const r=el('div','set');r.appendChild(sndBtn());c.appendChild
 function pause(){
   if(!$('veil').hidden)return;
   paused=true;
-  card('مکث',$('lvname').textContent,[['ادامه',resume],['مرحله‌ها',menu]]);
+  card('مکث',$('lvname').textContent+' · '+theme().season+'، '+theme().time,[['ادامه',resume],['مرحله‌ها',menu]]);
   setRow($('card'));
 }
 function resume(){paused=false;$('veil').hidden=true}
 function menu(){
   if(needReload){needReload();return}
   paused=true;
-  const c=$('card');c.innerHTML='';
+  const c=$('card');c.innerHTML='';c.classList.add('wide');
   c.appendChild(el('h2','','کاریز'));
   c.appendChild(el('p','','آب چشمه را به نهال برسان.'));
-  const g=el('div','grid');
+  let g;
   LEVELS.forEach((lv,k)=>{
+    if(k%5===0){c.appendChild(el('h3','',SEASONS[k/5|0].name));g=el('div','grid');c.appendChild(g)}
     const b=el('button');b.disabled=k>=unlocked;
-    b.appendChild(el('span','n',fa(k+1)));b.appendChild(el('span','',lv.name));
+    b.appendChild(el('span','n',fa(k+1)));b.appendChild(el('span','',lv.name));b.appendChild(el('span','t',THEMES[k].time));
     const s=el('span','s');s.setAttribute('aria-label',fa(best[k])+' ستاره');
     for(let q=0;q<3;q++)s.appendChild(q<best[k]?el('b','','★'):document.createTextNode('★'));
     b.appendChild(s);b.onclick=()=>load(k);g.appendChild(b);
   });
-  c.appendChild(g);
   const ul=el('ul');
   ['روی صفحه بزن تا پایه بگذاری؛ روی پایهٔ خودت بزن تا برش داری.',
    'هر پایه با نی به دو پایهٔ نزدیکش وصل می‌شود. مثلث‌ها سازه را محکم می‌کنند.',
@@ -554,25 +618,47 @@ function menu(){
 const stars=[],flies=[];
 for(let i=0,s=7;i<90;i++){s=(s*16807)%2147483647;const x=s%W;s=(s*16807)%2147483647;const y=s%330;stars.push([x,y,(s%3)*0.4+0.5])}
 for(let i=0;i<16;i++)flies.push({x:Math.random()*W,y:120+Math.random()*380,a:Math.random()*6,b:Math.random()*6,s:0.4+Math.random()*0.5});
-/* صحنهٔ هر مرحله: رنگ آسمان، خورشید یا ماه، تپه‌ها، زمین و رنگ آب */
-const THEMES=[
- {name:'سپیده‌دم',sky:['#2b2f6b','#c06a8e','#ffc48c'],star:.35,body:{k:'sun',x:735,y:372,r:40,c:'#fff0c4',g:'255,214,150'},
-  dunes:['#7a4f8c','#5d3c76'],gnd:['#5c4280','#2a1c44','#d0a6dc'],fly:false,
-  w:[[58,214,204],[190,252,246],'rgba(69,227,211,.7)']},
- {name:'نیم‌روز',sky:['#1f6fb8','#63aede','#f2d6a0'],star:0,body:{k:'sun',x:790,y:86,r:30,c:'#fffbe0',g:'255,244,190'},
-  dunes:['#e0b572','#cb985a'],gnd:['#b27c46','#5f3a20','#f4dca6'],fly:false,cloud:true,
-  w:[[14,150,176],[170,238,246],'rgba(10,110,140,.55)']},
- {name:'غروب',sky:['#27174a','#b23c5c','#ff9c4c'],star:.3,body:{k:'sun',x:470,y:398,r:66,c:'#ffd27a',g:'255,160,80'},
-  dunes:['#7c2f4c','#5a2142'],gnd:['#5e2b40','#241026','#e89070'],fly:false,
-  w:[[58,214,204],[190,252,246],'rgba(69,227,211,.7)']},
- {name:'شب مهتاب',sky:['#050a22','#10305a','#2c5e80'],star:1,body:{k:'moon',x:205,y:92,r:36,c:'#f1efe0',g:'200,225,255'},
-  dunes:['#183654','#102741'],gnd:['#2b4863','#0d1a2b','#86bcdc'],fly:true,
-  w:[[70,224,214],[200,255,250],'rgba(90,235,225,.75)']},
- {name:'شفق',sky:['#04111f','#0b3a4a','#2e7868'],star:.9,body:null,
-  dunes:['#123b3d','#0c2b2f'],gnd:['#1f4b45','#091f1e','#84dcbc'],fly:true,aurora:true,
-  w:[[90,226,236],[214,255,255],'rgba(120,235,245,.75)']}
+/* صحنهٔ هر مرحله = فصل × ساعت. هر فصل پنج مرحله دارد که از سپیده‌دم تا نیمه‌شب می‌رود. */
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(q=>parseInt(h.substr(q,2),16)),x=p(a),y=p(b);
+  return '#'+x.map((v,q)=>Math.round(v+(y[q]-v)*t).toString(16).padStart(2,'0')).join('')};
+const TIMES=[
+ {name:'سپیده‌دم',sky:['#2b2f6b','#c06a8e','#ffc48c'],star:.35,body:{k:'sun',x:735,y:372,r:40,c:'#fff0c4',g:'255,214,150'},dark:.2,tint:'#3a2466'},
+ {name:'نیم‌روز',sky:['#1f6fb8','#63aede',null],star:0,body:{k:'sun',x:790,y:86,r:30,c:'#fffbe0',g:'255,244,190'},dark:0,tint:'#000000',cloud:true,day:true},
+ {name:'غروب',sky:['#27174a','#b23c5c','#ff9c4c'],star:.3,body:{k:'sun',x:470,y:398,r:66,c:'#ffd27a',g:'255,160,80'},dark:.42,tint:'#3a0f30'},
+ {name:'شب مهتاب',sky:['#050a22','#10305a','#2c5e80'],star:1,body:{k:'moon',x:205,y:92,r:36,c:'#f1efe0',g:'200,225,255'},dark:.62,tint:'#081a36',fly:true},
+ {name:'نیمه‌شب',sky:['#04111f','#0b3a4a','#2e7868'],star:.9,body:null,dark:.68,tint:'#05181e',fly:true,aurora:true}
 ];
-const theme=()=>THEMES[(S?S.i:0)%THEMES.length];
+const SEASONS=[
+ {name:'بهار',dunes:['#86c46e','#63a556'],gnd:['#6f9c4a','#2f4f28','#c6ee9a'],haze:'#dff2d2',fx:'petal'},
+ {name:'تابستان',dunes:['#e0b572','#cb985a'],gnd:['#b27c46','#5f3a20','#f4dca6'],haze:'#f2d6a0',fx:null},
+ {name:'پاییز',dunes:['#c4623a','#96432e'],gnd:['#7a4630','#331a14','#f0a860'],haze:'#f6dcb4',fx:'leaf'},
+ {name:'زمستان',dunes:['#e6eef6','#c2d0e2'],gnd:['#93a6c0','#3c4a62','#ffffff'],haze:'#eef4fa',fx:'snow'}
+];
+const THEMES=LEVELS.map((l,i)=>{
+  const se=SEASONS[Math.min(3,i/5|0)],t=TIMES[i%5],d=t.dark;
+  return {season:se.name,time:t.name,sky:[t.sky[0],t.sky[1],t.sky[2]||se.haze],star:t.star,body:t.body,cloud:t.cloud,aurora:t.aurora,
+    fly:t.fly&&se.fx!=='snow',fx:se.fx,cap:se.fx==='snow',
+    dunes:se.dunes.map(c=>mix(c,t.tint,d)),gnd:[mix(se.gnd[0],t.tint,d),mix(se.gnd[1],t.tint,d),mix(se.gnd[2],t.tint,d*.55)],
+    w:t.day?[[14,150,176],[170,238,246],'rgba(10,110,140,.55)']:[[58,214,204],[190,252,246],'rgba(69,227,211,.7)']};
+});
+const theme=()=>THEMES[S?S.i:0];
+/* ریزه‌های فصل: شکوفه در بهار، برگ در پاییز، برف در زمستان */
+const amb=[];for(let i=0,q=11;i<46;i++){q=(q*16807)%2147483647;const x=q%W;q=(q*16807)%2147483647;amb.push([x,q%H,0.5+(q%7)/7,(q%63)/10])}
+const LEAF=['#e8892e','#d9542b','#f1c13c','#b5462a'];
+function season(T,F){
+  if(!T.fx)return;
+  amb.forEach((a,k)=>{
+    if(T.fx==='snow'){
+      const y=(a[1]+F*a[2]*0.55)%H,x=(a[0]+Math.sin(F*0.012+a[3])*18+W)%W;
+      ctx.globalAlpha=.85;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,1.4+a[2],0,7);ctx.fill();
+    }else if(k%2===0){
+      const y=(a[1]+F*a[2]*0.38)%H,x=(a[0]+F*0.22*a[2]+Math.sin(F*0.02+a[3])*22)%W;
+      ctx.globalAlpha=.8;ctx.fillStyle=T.fx==='leaf'?LEAF[k%4]:(k%4?'#ffc2dc':'#ffffff');
+      ctx.beginPath();ctx.ellipse(x,y,T.fx==='leaf'?5:3.4,T.fx==='leaf'?2.6:2,a[3]+F*0.025*a[2],0,7);ctx.fill();
+    }
+  });
+  ctx.globalAlpha=1;
+}
 function sky(T,F){
   const g=ctx.createLinearGradient(0,0,0,H);
   g.addColorStop(0,T.sky[0]);g.addColorStop(.55,T.sky[1]);g.addColorStop(1,T.sky[2]);
@@ -661,7 +747,7 @@ function draw(){
   for(const p of lv.polys){
     ctx.beginPath();p.forEach((v,k)=>k?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();
     const tg=ctx.createLinearGradient(0,120,0,H);tg.addColorStop(0,T.gnd[0]);tg.addColorStop(1,T.gnd[1]);
-    ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle=T.gnd[2];ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+    ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle=T.gnd[2];ctx.lineWidth=T.cap?4.5:2.5;ctx.lineJoin='round';ctx.stroke();
   }
   // ریگ داغ
   for(const h of lv.hot){
@@ -720,6 +806,7 @@ function draw(){
   for(const p of S.sparks){ctx.globalAlpha=1-p.t/26;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   // کرم‌های شب‌تاب
+  season(T,F);
   if(T.fly)for(const f of flies){
     const x=f.x+Math.sin(F*0.008*f.s+f.a)*40,y=f.y+Math.cos(F*0.011*f.s+f.b)*24,al=0.35+0.35*Math.sin(F*0.05+f.a);
     ctx.globalAlpha=al*0.35;ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
@@ -801,6 +888,7 @@ function baleInit(){
     w.ready&&w.ready();w.expand&&w.expand();w.setHeaderColor&&w.setHeaderColor('#0d1026')}catch(e){}
 }
 window.baleInit=baleInit;baleInit();
+if(location.hash==='#dev')window.__k={load,place,openWater,tick,LEVELS,get S(){return S},all(){unlocked=LEVELS.length}};
 }
 </script>
 </body>
