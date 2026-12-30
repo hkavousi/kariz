@@ -97,6 +97,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .maptop .sub{color:var(--muted);font-size:13px}
 .maptop .shb{margin-inline-start:auto}
 .shb{border-color:var(--water);color:var(--water)}
+.maptop .shb~.shb{margin-inline-start:0}
+.shb.nw{background:var(--reed);color:#3a2c08;border-color:var(--reed)}
+.gwrap{border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.gwrap svg{display:block;width:100%;height:100%;fill:initial;stroke:none}
+.gwrap [data-k]{cursor:pointer}
+.gwrap .new{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s .25s backwards}
+@keyframes grow{from{transform:scale(0)}70%{transform:scale(1.12)}}
+.gwrap .bulb{animation:tw 1.6s infinite alternate}
+@keyframes tw{to{opacity:.45}}
+.gwrap .jet{stroke-dasharray:5 7;animation:jet .5s linear infinite}
+@keyframes jet{to{stroke-dashoffset:-12}}
 .shr{width:100%;margin-top:10px;font:inherit;font-size:13px;background:#10132e;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;direction:rtl;resize:none}
 #toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;background:var(--water);color:#06302d;font-weight:600;border-radius:999px;padding:4px 16px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .mapwrap{overflow-x:auto;overflow-y:hidden;border-radius:12px;border:1px solid var(--line);direction:ltr;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
@@ -631,7 +642,7 @@ function life(){
 function starsFor(){const lv=S.lv;return S.joints>=lv.s3?3:S.joints>=lv.s2?2:1}
 function win(){
   S.status='win';
-  const st=starsFor(),lv=S.lv;sfx.win(st);
+  const st=starsFor(),lv=S.lv,g0=got(total());sfx.win(st);
   if(st>best[S.i])best[S.i]=st;
   if(S.i+2>unlocked)unlocked=Math.min(LEVELS.length,S.i+2);
   try{localStorage.setItem('kariz.unlocked',unlocked);localStorage.setItem('kariz.stars',JSON.stringify(best))}catch(e){}
@@ -642,6 +653,11 @@ function win(){
     last?[['مرحله‌ها',menu],['دوباره همین',()=>load(S.i)]]
         :[['مرحلهٔ بعد',()=>load(S.i+1)],['دوباره همین',()=>load(S.i)],['مرحله‌ها',menu]],st);
   const r=el('div','set');r.appendChild(shareBtn('دوستت را به چالش بکش','مرحلهٔ '+fa(S.i+1)+' کاریز («'+lv.name+'») را با '+fa(st)+' ستاره بردم. تو هم می‌توانی؟'));$('card').appendChild(r);
+  const g1=got(total());
+  if(g1>g0){ // ستارهٔ تازه جایزه‌ای برای باغ باز کرده
+    const p=el('p','','جایزهٔ تازه برای باغت: '+PRIZES.slice(g0,g1).map(q=>q[1]).join('، '));p.style.color='var(--reed)';p.style.margin='10px 0 0';
+    $('card').insertBefore(p,r);const b=el('button','shb nw','باغ من');b.onclick=garden;r.appendChild(b);
+  }
 }
 function fail(){
   S.status='fail';sfx.fail();
@@ -686,6 +702,59 @@ function card(title,text,btns,stars){
   btns.forEach(([t,fn],k)=>{const b=el('button',k?'':'go',t);b.onclick=fn;bar.appendChild(b)});
   c.appendChild(bar);$('veil').hidden=false;
 }
+/* باغ من: با جمع ستاره‌ها کم‌کم پر می‌شود. هر جایزه = [ستارهٔ لازم، نام، جای نشانهٔ قفل] */
+const PRIZES=[[3,'نهال',330,318],[6,'گلدان‌های شمعدانی',236,366],[10,'پرچین نی',900,258],[14,'حوض فیروزه',500,356],[18,'درخت شکوفه',150,270],[22,'نیمکت',352,352],[26,'درخت میوه',850,270],
+  [30,'ریسهٔ چراغ',300,150],[35,'درخت انار',690,262],[40,'لانهٔ پرنده',60,236],[46,'آلاچیق',500,222],[52,'فواره',500,312],[60,'رنگین‌کمان',760,120]];
+const total=()=>best.reduce((a,b)=>a+b,0),got=t=>PRIZES.filter(p=>p[0]<=t).length;
+let gseen=0;try{gseen=+localStorage.getItem('kariz.garden')||0}catch(e){}
+function gtree(x,y,k){
+  const lc=LEAFC[k],L=[[0,-96,30],[-27,-78,24],[27,-76,24],[-13,-114,22],[15,-112,22]];
+  let s='<path d="M'+x+' '+y+'q-6 -36 0 -74" stroke="#9a7650" stroke-width="9" stroke-linecap="round" fill="none"/>';
+  L.forEach(([dx,dy,r],i)=>{s+='<circle cx="'+(x+dx)+'" cy="'+(y+dy)+'" r="'+r+'" fill="'+lc[i%2]+'"/>'});
+  L.forEach(([dx,dy],i)=>{const cx=x+dx,cy=y+dy;
+    if(k===0)for(const [a,b,col] of [[8,-9,'#ffb3d1'],[-11,6,'#ffb3d1'],[3,13,'#ffffff']])s+='<circle cx="'+(cx+a)+'" cy="'+(cy+b)+'" r="5.5" fill="'+col+'"/>';
+    else{s+='<circle cx="'+(cx+5)+'" cy="'+(cy+8)+'" r="8" fill="'+(k===1?(i%2?'#ff5a4a':'#ffb02e'):'#c4183a')+'"/>';
+      if(k===2)s+='<path d="M'+(cx+1)+' '+cy+'l4 -6l4 6z" fill="#8f0f28"/>';
+      s+='<circle cx="'+(cx+2.5)+'" cy="'+(cy+5)+'" r="2.2" fill="#ffffff" opacity=".55"/>'}
+  });return s;
+}
+function pot(x,y){return '<path d="M'+(x-15)+' '+(y-20)+'h30l-5 22h-20z" fill="#c2562e"/><circle cx="'+x+'" cy="'+(y-30)+'" r="14" fill="#3fbf7c"/><circle cx="'+(x-8)+'" cy="'+(y-36)+'" r="5.5" fill="#ff5a6e"/><circle cx="'+(x+7)+'" cy="'+(y-38)+'" r="5.5" fill="#ff5a6e"/><circle cx="'+x+'" cy="'+(y-27)+'" r="5.5" fill="#ff8aa0"/>'}
+const GDRAW=[
+  ()=>'<path d="M330 318v-26" stroke="#6aa84f" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="320" cy="294" rx="11" ry="5.5" transform="rotate(-28 320 294)" fill="#57d68f"/><ellipse cx="341" cy="290" rx="11" ry="5.5" transform="rotate(28 341 290)" fill="#3fbf7c"/>',
+  ()=>pot(236,386)+pot(764,386),
+  ()=>{let s='<path d="M10 250H990M10 268H990" stroke="#c79a4a" stroke-width="4"/>';for(let x=16;x<990;x+=24)s+='<rect x="'+x+'" y="238" width="8" height="42" rx="4" fill="#e2c275"/>';return s},
+  ()=>'<ellipse cx="500" cy="350" rx="122" ry="31" fill="#9aa3b5"/><ellipse cx="500" cy="348" rx="108" ry="23" fill="#45e3d3"/><ellipse cx="462" cy="342" rx="34" ry="6" fill="#ffffff" opacity=".4"/>',
+  ()=>gtree(150,300,0),
+  ()=>'<path d="M318 366v20M386 366v20M318 340v26M386 340v26" stroke="#7a5a34" stroke-width="5" stroke-linecap="round"/><rect x="308" y="360" width="88" height="8" rx="3" fill="#b5894f"/><rect x="308" y="338" width="88" height="8" rx="3" fill="#b5894f"/><rect x="308" y="349" width="88" height="6" rx="3" fill="#c79a4a"/>',
+  ()=>gtree(850,302,1),
+  ()=>{let s='<path d="M40 284V110M960 284V110" stroke="#5a3d2a" stroke-width="6" stroke-linecap="round"/><path d="M40 112Q500 268 960 112" stroke="#5a3d2a" stroke-width="2" fill="none"/>';
+    for(let i=1;i<12;i++){const t=i/12,x=40+920*t,y=112+2*t*(1-t)*156;s+='<circle class="bulb" style="animation-delay:'+(i%4*0.4)+'s" cx="'+x.toFixed(0)+'" cy="'+(y+7).toFixed(0)+'" r="7" fill="'+['#ffd15c','#ff8aa0','#45e3d3','#ffffff'][i%4]+'"/>'}return s},
+  ()=>gtree(690,296,2),
+  ()=>'<path d="M60 300V226" stroke="#7a5a34" stroke-width="6" stroke-linecap="round"/><rect x="42" y="196" width="36" height="32" fill="#e2c275"/><path d="M36 198l24 -20l24 20z" fill="#b5542d"/><circle cx="60" cy="212" r="6.5" fill="#5a3d2a"/><ellipse cx="66" cy="172" rx="9" ry="6.5" fill="#ff8a5c"/><circle cx="73" cy="167" r="4.5" fill="#ff8a5c"/><path d="M77 167l6 1.5l-6 1.5z" fill="#ffd15c"/><circle cx="74" cy="166" r="1" fill="#2a2040"/>',
+  ()=>{let s='<path d="M424 306V190M576 306V190" stroke="#9a7650" stroke-width="9" stroke-linecap="round"/><path d="M400 196L500 138L600 196z" fill="#d9542b"/><path d="M400 196h200" stroke="#b5542d" stroke-width="6" stroke-linecap="round"/>';
+    for(const [x,y] of [[424,206],[432,188],[576,206],[568,188],[424,228],[576,230]])s+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#3fbf7c"/>';return s},
+  ()=>'<ellipse cx="500" cy="346" rx="16" ry="5" fill="#9aa3b5"/><rect x="495" y="322" width="10" height="24" fill="#9aa3b5"/><path class="jet" d="M500 322V286M500 290q-26 4 -30 46M500 290q26 4 30 46" stroke="#e6fffc" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
+  ()=>{let s='';['#ff5a6e','#ffb02e','#ffe66b','#57d68f','#58b0e8','#a98be8'].forEach((c,i)=>{const r=230-i*11;s+='<path d="M'+(760-r)+' 300a'+r+' '+r+' 0 0 1 '+2*r+' 0" stroke="'+c+'" stroke-width="11" fill="none" opacity=".7"/>'});return s}];
+const GORDER=[2,10,7,4,6,8,9,0,3,11,5,1]; // از دور به نزدیک
+function garden(){
+  paused=true;
+  const c=$('card');c.innerHTML='';c.className='card map';
+  const t=total(),n=got(t),nx=PRIZES[n],was=gseen;
+  const top=el('div','maptop');top.appendChild(el('h2','','باغ من'));
+  top.appendChild(el('span','sub',fa(t)+' ستاره از '+fa(LEVELS.length*3)+(nx?' · با '+fa(nx[0]-t)+' ستارهٔ دیگر «'+nx[1]+'» می‌آید':' · باغت کامل شد')));
+  const bk=el('button','shb','مرحله‌ها');bk.onclick=menu;top.appendChild(bk);c.appendChild(top);
+  const w=el('div','gwrap');c.appendChild(w);$('veil').hidden=false;
+  w.style.height=Math.max(150,Math.min(420,$('veil').clientHeight-104,w.clientWidth*0.4))+'px';
+  let s='<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="باغ من"><defs><linearGradient id="gsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f0"/><stop offset="1" stop-color="#e4f6d8"/></linearGradient></defs>'+
+    '<rect width="1000" height="400" fill="url(#gsk)"/><circle cx="120" cy="92" r="30" fill="#fff6c8"/>'+(n>12?'<g data-k="12"'+(was<=12?' class="new"':'')+'>'+GDRAW[12]()+'</g>':'')+'<path d="M0 250Q250 200 500 244T1000 232V400H0z" fill="#9ed48a"/><path d="M0 284Q300 262 600 282T1000 276V400H0z" fill="#7cc46a"/>';
+  GORDER.forEach(k=>{if(k<n)s+='<g data-k="'+k+'"'+(k>=was?' class="new"':'')+'>'+GDRAW[k]()+'</g>'});
+  PRIZES.forEach((p,k)=>{if(k>=n)s+='<g data-k="'+k+'"><circle cx="'+p[2]+'" cy="'+p[3]+'" r="19" fill="rgba(255,255,255,.4)" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4"/><text x="'+p[2]+'" y="'+(p[3]+5)+'" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="14" font-weight="600" fill="#3a4a2a">'+fa(p[0])+'★</text></g>'});
+  s+='<g transform="translate(626 392)"><ellipse rx="16" ry="4" fill="rgba(0,0,0,.2)"/><path d="M-6 -14V0M6 -14V0" stroke="#5a3d2a" stroke-width="5" stroke-linecap="round"/><ellipse cy="-28" rx="14" ry="17" fill="#e86a8a"/><path d="M-12 -34l-10 -22M12 -34l8 14" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/><circle cy="-54" r="12.5" fill="#f2c9a0"/><ellipse cy="-62" rx="22" ry="5" fill="#e2c275"/><path d="M-10 -63a10 10 0 0 1 20 0z" fill="#e2c275"/><circle cx="-4.5" cy="-53" r="1.8" fill="#2a2040"/><circle cx="4.5" cy="-53" r="1.8" fill="#2a2040"/><path d="M-4 -48q4 4 8 0" stroke="#2a2040" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>';
+  w.innerHTML=s;
+  w.onclick=e=>{const g=e.target.closest('[data-k]');if(!g)return;const p=PRIZES[+g.dataset.k];toast(p[0]<=t?p[1]:'«'+p[1]+'» با '+fa(p[0])+' ستاره باز می‌شود')};
+  if(!n)toast('هر ستاره‌ای که بگیری باغت را پرتر می‌کند');
+  gseen=n;try{localStorage.setItem('kariz.garden',n)}catch(e){}
+}
 /* دعوت: درون بله پیوند بازو را می‌فرستیم، بیرون از آن نشانی وب بازی را */
 const BOT_LINK='https://ble.ir/karizbazi_bot?startapp&mode=fullscreen';
 const inBale=()=>/tgWebApp/.test(location.hash)||!!(window.Bale&&window.Bale.WebApp&&window.Bale.WebApp.initData);
@@ -725,7 +794,7 @@ function menu(){
   paused=true;
   const c=$('card');c.innerHTML='';c.className='card map';
   const top=el('div','maptop');top.appendChild(el('h2','','کاریز'));
-  top.appendChild(el('span','sub','از بهار تا زمستان، از سپیده‌دم تا نیمه‌شب'));top.appendChild(shareBtn('دعوت دوستان','کاریز، بازی پازل فیزیکی: با نی راه بساز و آب را به نهال برسان. بیست مرحله در چهار فصل.'));top.appendChild(sndBtn());c.appendChild(top);
+  top.appendChild(el('span','sub','از بهار تا زمستان، از سپیده‌دم تا نیمه‌شب'));{const n=got(total()),gb=el('button','shb'+(n>gseen?' nw':''),n>gseen?'باغ من • تازه':'باغ من');gb.onclick=garden;top.appendChild(gb)}top.appendChild(shareBtn('دعوت دوستان','کاریز، بازی پازل فیزیکی: با نی راه بساز و آب را به نهال برسان. بیست مرحله در چهار فصل.'));top.appendChild(sndBtn());c.appendChild(top);
   const wrap=el('div','mapwrap'),map=el('div','map');wrap.appendChild(map);c.appendChild(wrap);
   // در حالت چرخیده، کشیدن نقشه را خودمان انجام می‌دهیم تا جهت انگشت با جهت نقشه یکی باشد
   let dg=null;
